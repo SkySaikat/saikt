@@ -39,7 +39,6 @@ Source: https://saikat-six.vercel.app/ and all nine linked `/work/` case studies
 | Reference case study | Representation here |
 | --- | --- |
 | `/work/marketing-mcp-servers` | Existing Google Ads MCP and CallRail MCP entries |
-| `/work/programmatic-seo-lead-generation` | Allsafe Electric and Clear Day Baths |
 | `/work/wordpress-abstract-review-plugin` | Existing Conference review, reimagined |
 | `/work/ai-blog-content-engine` | New Multi-site AI Blog Engine and supplied wonder-blog repository |
 | `/work/seo-duplicate-fixer-plugin` | New SEO Duplicate Fixer |
@@ -48,6 +47,6 @@ Source: https://saikat-six.vercel.app/ and all nine linked `/work/` case studies
 | `/work/local-news-android-iot` | New Local News Chittagong and Smart IoT Monitor; proximity queries remain planned |
 | `/work/ecommerce-web-platforms` | New Pet-cy, Zplaza Marketplace, and The Daily Grind; no specific stack assigned where only a combined stack was provided |
 
-All eight additional client websites were already represented. There are now 22 entries: 12 retained original projects plus 10 additions. Sparse source descriptions for Zplaza and The Daily Grind remain concise rather than adding unverified features.
+All eight additional client websites were already represented. There are now 20 entries: 12 retained original projects plus 8 additions. Sparse source descriptions for Zplaza and The Daily Grind remain concise rather than adding unverified features.
 
-Four screenshots were copied from the published `/img/cases/` files: `allsafe-electric.jpg`, `clear-day-baths.jpg`, `ai-campus-navigator.jpg`, and `pet-cy.jpg`. Diagrams for projects without screenshots are labeled concept views. Testimonials remain unchanged. The GitHub identity link comes from the second portfolio's public contact section.
+Two screenshots were copied from the published `/img/cases/` files: `ai-campus-navigator.jpg` and `pet-cy.jpg`. Diagrams for projects without screenshots are labeled concept views. Testimonials remain unchanged. The GitHub identity link comes from the second portfolio's public contact section.
