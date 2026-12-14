@@ -1,0 +1,64 @@
+{
+  "redirects": [
+    {
+      "source": "/granite-countertops-san-diego/",
+      "expected": "/granite-countertops/",
+      "headers": [
+        "HTTP/2 301 ",
+        "location: /granite-countertops/"
+      ],
+      "follow": "200 1 https://christopherl589.sg-host.com/granite-countertops/",
+      "error": ""
+    },
+    {
+      "source": "/san-diego-porcelain-kitchens/",
+      "expected": "/porcelain-countertops/",
+      "headers": [
+        "HTTP/2 301 ",
+        "location: /porcelain-countertops/"
+      ],
+      "follow": "200 1 https://christopherl589.sg-host.com/porcelain-countertops/",
+      "error": ""
+    },
+    {
+      "source": "/prefabricated-countertops-san-diego/",
+      "expected": "/prefabricated-countertops/",
+      "headers": [
+        "HTTP/2 301 ",
+        "location: /prefabricated-countertops/"
+      ],
+      "follow": "200 1 https://christopherl589.sg-host.com/prefabricated-countertops/",
+      "error": ""
+    },
+    {
+      "source": "/luxurious-marble-countertops/",
+      "expected": "/marble-countertops/",
+      "headers": [
+        "HTTP/2 301 ",
+        "location: /marble-countertops/"
+      ],
+      "follow": "200 1 https://christopherl589.sg-host.com/marble-countertops/",
+      "error": ""
+    },
+    {
+      "source": "/solid-wood-cabinet-san-diego/",
+      "expected": "/solid-wood-cabinets/",
+      "headers": [
+        "HTTP/2 301 ",
+        "location: /solid-wood-cabinets/"
+      ],
+      "follow": "200 1 https://christopherl589.sg-host.com/solid-wood-cabinets/",
+      "error": ""
+    }
+  ],
+  "protected_pages": [
+    {
+      "path": "/pricing/",
+      "result": "200 "
+    },
+    {
+      "path": "/service-areas/",
+      "result": "200 "
+    }
+  ]
+}

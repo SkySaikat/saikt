@@ -20,7 +20,6 @@ Location: Chattogram (Chittagong), Bangladesh; GMT+6.
 - [Google Ads MCP](https://saikatchowdhury.com/#project-google-ads): An authenticated MCP service that connects AI assistants to Google Ads and a master Google Sheet. Teams can explore campaign performance, query account data, and preview changes before applying them, without jumping between tools.
 - [DocoClock](https://saikatchowdhury.com/#project-dococlock): A healthcare platform for Bangladesh bringing doctor discovery, appointments, live serial queues, and digital prescriptions into one experience. React and Supabase power six role-specific interfaces, while Capacitor extends the shared codebase to Android.
 - [CallRail MCP](https://saikatchowdhury.com/#project-callrail): A custom MCP server connecting AI assistants to CallRail. It brings calls, form submissions, attribution, and lead operations into a conversational workflow, with OAuth support and multiple connection transports.
-- [ITZ Digital](https://saikatchowdhury.com/#project-itz-digital): A rebuild of ITZ Digital’s WordPress and Elementor website using Next.js. The project brings the agency’s services, industry pages, and existing content into a responsive architecture: 646 routes, including 595 migrated blog posts, with static pages and a server-side contact endpoint.
 - [J.R. Watkins](https://saikatchowdhury.com/#project-jr-watkins): A website development project featured in my existing portfolio. The work focused on a modern, user-friendly experience, with attention to responsive presentation and search visibility.
 - [Conference review, reimagined](https://saikatchowdhury.com/#project-conference-plugin): A bespoke abstract submission and weighted-review plugin for the 3rd Cyprus Speech Therapy Conference. It supports a structured academic review process with custom post types, reviewer stages, and weighted scoring rubrics.
 - [Workiz](https://saikatchowdhury.com/#project-workiz): Website development work from my existing portfolio for Workiz, a platform serving field-service businesses.
@@ -61,7 +60,7 @@ An MCP server connects a compatible AI assistant to your business tools through 
 
 ### Can you migrate a WordPress website to Next.js?
 
-Yes. My migration work includes ITZ Digital and home-service websites. I map existing URLs, migrate content, and check redirects, metadata, structured data, and lead forms. That helps preserve useful content and discoverability, but no migration can guarantee unchanged search rankings.
+Yes. My migration work includes home-service websites. I map existing URLs, migrate content, and check redirects, metadata, structured data, and lead forms. That helps preserve useful content and discoverability, but no migration can guarantee unchanged search rankings.
 
 ### How do we start a web development or automation project?
 

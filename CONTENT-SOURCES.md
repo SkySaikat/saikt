@@ -25,7 +25,6 @@ The conference workflow visual is an architecture illustration, labeled as a con
 - Google Ads MCP: `google-ads-MCP/README.md`, covering Google Ads, Sheets, role-based access, OAuth, and preview/confirm changes. The visual is a labeled architecture illustration, not a live account dashboard.
 - CallRail MCP: `callrail-MCP/README.md`, covering marketing data, calls, forms, lead operations, OAuth, and transports. The visual is a labeled architecture illustration, not a live account dashboard.
 - DocoClock: `DocOclock-Web/package.json`, existing view/component names, and `docs/figma/verify/landing/guest-1440-fold.png`. Only a guest landing-page capture is included, with no patient records. Its public URL is not yet supplied.
-- ITZ Digital: `itz-website/README.md`, plus the live https://itzdigital.co/ page and a screenshot of its public hero.
 
 No credentials, environment files, account IDs, private endpoint URLs, or live customer data were copied into this portfolio.
 
@@ -40,7 +39,7 @@ Source: https://saikat-six.vercel.app/ and all nine linked `/work/` case studies
 | Reference case study | Representation here |
 | --- | --- |
 | `/work/marketing-mcp-servers` | Existing Google Ads MCP and CallRail MCP entries |
-| `/work/programmatic-seo-lead-generation` | Updated ITZ Digital; new Allsafe Electric and Clear Day Baths |
+| `/work/programmatic-seo-lead-generation` | Allsafe Electric and Clear Day Baths |
 | `/work/wordpress-abstract-review-plugin` | Existing Conference review, reimagined |
 | `/work/ai-blog-content-engine` | New Multi-site AI Blog Engine and supplied wonder-blog repository |
 | `/work/seo-duplicate-fixer-plugin` | New SEO Duplicate Fixer |
@@ -49,6 +48,6 @@ Source: https://saikat-six.vercel.app/ and all nine linked `/work/` case studies
 | `/work/local-news-android-iot` | New Local News Chittagong and Smart IoT Monitor; proximity queries remain planned |
 | `/work/ecommerce-web-platforms` | New Pet-cy, Zplaza Marketplace, and The Daily Grind; no specific stack assigned where only a combined stack was provided |
 
-All eight additional client websites were already represented. There are now 23 entries: the original 13 plus 10 additions. Sparse source descriptions for Zplaza and The Daily Grind remain concise rather than adding unverified features.
+All eight additional client websites were already represented. There are now 22 entries: 12 retained original projects plus 10 additions. Sparse source descriptions for Zplaza and The Daily Grind remain concise rather than adding unverified features.
 
 Four screenshots were copied from the published `/img/cases/` files: `allsafe-electric.jpg`, `clear-day-baths.jpg`, `ai-campus-navigator.jpg`, and `pet-cy.jpg`. Diagrams for projects without screenshots are labeled concept views. Testimonials remain unchanged. The GitHub identity link comes from the second portfolio's public contact section.

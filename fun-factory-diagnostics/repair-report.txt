@@ -1,0 +1,61 @@
+FUN FACTORY LARNACA — DIAGNOSTIC AND REPAIR REPORT
+18 November 2026
+Site: https://www.funfactorylarnaca.com/
+
+CHANGES COMPLETED
+1. Corrected Playroom Core breadcrumb fatal error.
+   The Events Calendar was inactive, but Playroom Core called tribe_is_month(), tribe_is_past(), tribe_is_upcoming() and tribe_is_day() without checking availability. Added function_exists guards in wp-content/plugins/playroom-core/inc/title/layouts/breadcrumbs/helper.php. PHP syntax validation passed. Applied at approximately 10:06:51 UTC.
+   Plugin updates can overwrite this compatibility patch; preserve/review it when updating Playroom Core, or obtain a vendor fix.
+2. Deactivated WooCommerce 11.3.0.
+   Found 12 demo-style toy products, zero legacy orders and zero HPOS orders, and zero products marked as Booked appointments. Booked remains active. No products, bookings or database records were deleted. Deactivation removes WooCommerce from normal WordPress execution and is reversible.
+3. Increased initial web PHP memory_limit from 128 MB to 256 MB.
+   cPanel logged repeated fatal memory exhaustion during Wordfence WAF startup. WordPress already had WP_MEMORY_LIMIT=256M and WP_MAX_MEMORY_LIMIT=512M, but the earlier PHP startup limit remained 128 MB. Added memory_limit=256M in .user.ini and a LiteSpeed-scoped php_value directive in .htaccess. An HTTP probe confirmed PHP memory_limit=256M. The probe was then moved outside the public site root. Wordfence remains active.
+
+BACKUPS / ROLLBACK
+Private directory on the hosting account: /home/mrleopar/ff-repair-20261118/ (mode 0700).
+Contains breadcrumbs-helper.php.before, active-plugins.before.json, .htaccess.before and .user.ini.before. Restore the corresponding individual file only if that specific fix must be reversed. WooCommerce can be reactivated from Plugins. Do not wholesale restore the active-plugin list if someone has since changed other plugins.
+
+CONFIRMED HOSTING EVIDENCE
+A2 Hosting / hosting.com, server az1-ts111.a2hosting.com, account mrleopar, shared IP 106.0.62.80.
+The account hosts multiple sites; its resource limits are shared.
+cPanel explicitly reports CPU, physical-memory and I/O limits reached in the previous 24 hours.
+Displayed history 18 Nov 13:00–16:00 Asia/Dhaka: CPU faults 2, physical-memory faults 54, I/O faults 3. Entry-process/process-count/IOPS faults were zero for this displayed interval.
+Limits: CPU 400%, physical memory 4 GB, I/O 15 MB/s, IOPS 8192, process count 150, entry processes 100.
+File usage: 577,009 / 600,000 (96.17%). Near the limit, but no confirmed inode-limit failure.
+Snapshot at 13:49:11 shows numerous Fun Factory index.php workers. Concurrent .js.map requests took approximately 9.9–11 seconds. This is evidence of slow source-map/404 handling, not a measurement of actual small image downloads.
+The available SSL access log for 18 Nov contained 3,248 requests when reviewed: 111 HTTP 500s and 3 HTTP 503s. Other counts: 200=2328, 206=124, 401=555, 404=52, 301=54, 302=3, 403=9, 304=8, 400=1. Counts include diagnostic requests and are a point-in-time snapshot, not a full-day total.
+Top 5xx paths: /=18; /favicon.ico=8; /wp-admin/admin-ajax.php=6; /wp-json/contact-form-7/v1/contact-forms/1442/feedback/schema=5; /wp-cron.php=4; /cart/=3.
+
+ERROR LOGS
+See cpanel-error-excerpts.txt for sanitized actual cPanel error lines.
+Main fatal errors observed:
+- Call to undefined function tribe_is_month(), Playroom Core breadcrumb helper.php:127. Last pre-patch occurrence observed: 2026-11-18T10:06:44+00:00.
+- Allowed memory size of 134217728 bytes exhausted (tried to allocate 8388608 bytes), wordfence/vendor/wordfence/wf-waf/src/lib/waf.php:509. Example cPanel timestamp: 2026-11-18 03:13:40.419617, server timezone MST/UTC-07:00.
+Nonfatal compatibility warnings also remain: WPBakery Vc_Manager::__wakeup() visibility at class-vc-manager.php:203; Playroom Core image-with-text.php:446 attempts array access on false; WordPress link-template.php:394/409 attempts ID access on null.
+A stack frame naming Wordfence does not by itself prove that Wordfence is the underlying memory consumer; it identifies the allocation where the request failed.
+
+UPDATE AUDIT
+WP Toolkit displayed:
+17 Nov 19:50:02: WooCommerce 9.0.2 to 11.3.0 succeeded.
+18 Nov 15:53:09: Elementor 3.22.3 to 4.4.1 succeeded.
+18 Nov 15:53:50: WPBakery update 6.1 to 9.2 failed; UI mentioned licensing as a possible cause. It remains 6.1.
+These are Toolkit's displayed times; that view's timezone was not independently verified.
+PRO Elements 4.1.0 remained active, with 4.4.0 offered. Elementor database update reported completion; PRO Elements database update was reported running during inspection.
+No evidence establishes the Elementor update as the cause of all reported problems. Do not roll it back blindly. WPBakery and Playroom compatibility should be reviewed with current vendor packages in staging.
+
+VERIFICATION AND LIMITATIONS
+Homepage rendered in Chrome after the changes to the theme and WooCommerce. Navigation reached the contact section. The authenticated WordPress dashboard reloaded successfully; Booked still showed its 36 pending appointments.
+Before the PHP-memory fix, requests were intermittent: homepage HTTP 200 about 2.23 seconds; article initially HTTP 500 then HTTP 200 on rechecks; login HTTP 200 about 1.19 seconds. A 15,468-byte PNG returned HTTP 200 in 0.0146 seconds.
+These timings were measured from the hosting server itself, not from the client's connection, and are not complete browser page-load times. They do not disprove intermittent 8–16-second delays reported by the client.
+PHP memory setting has been independently verified over HTTP as 256M.
+Final external HTTP checks after the memory fix all returned 200: homepage 3.72s total / 2.55s TTFB; article 3.10s / 2.50s TTFB; login 2.12s / 2.11s TTFB; 15,468-byte PNG 1.20s / 1.19s TTFB. These are from the operator environment, not the hosting server. Homepage/article bodies contained closing HTML and no detected WordPress critical-error text. These point-in-time checks demonstrate recovery of the tested requests, not guaranteed stability under load. Hosting escalation submitted successfully: ticket WNI-876-18349, https://my.hosting.com/support-tickets/53087682-51d4-8038-2960-a847e390921e. The host has been asked to correlate the shared-account faults, identify responsible processes/sites and provide its findings. No host remediation or reply has yet been confirmed.
+No real booking or contact-form message was submitted during these checks; end-to-end delivery and booking creation are not certified by this report.
+The shared account's resource contention needs hosting investigation even if immediate page errors improve.
+
+REFERENCE DOCUMENTATION
+Elementor memory requirements: https://elementor.com/help/requirements/
+CloudLinux limit behavior: https://docs.cloudlinux.com/cloudlinuxos/limits/
+The Events Calendar function reference: https://docs.theeventscalendar.com/reference/functions/tribe_is_month/
+
+FINAL LOG CHECK
+Refreshed cPanel Errors after the final HTTP checks. Its visible recent window contained 13 Fun Factory PHP warning lines, with the newest at 2026-11-18 03:26:47 MST (10:26:47 UTC), and no Fun Factory PHP fatal errors. This is a limited recent-log window, not proof that the entire log is error-free. Nonfatal WPBakery and Playroom warnings remain and need vendor compatibility maintenance. See cpanel-error-excerpts-after.txt.

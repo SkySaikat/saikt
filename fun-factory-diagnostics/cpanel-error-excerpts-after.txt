@@ -1,0 +1,13 @@
+2026-11-18 03:26:47.908730      PHP Warning:  The magic method Vc_Manager::__wakeup() must have public visibility in /home/mrleopar/funfactorylarnaca.com/wp-content/plugins/js_composer/include/classes/core/class-vc-manager.php on line 203
+2026-11-18 03:26:11.569887      PHP Warning:  The magic method Vc_Manager::__wakeup() must have public visibility in /home/mrleopar/funfactorylarnaca.com/wp-content/plugins/js_composer/include/classes/core/class-vc-manager.php on line 203
+2026-11-18 03:25:10.613759      PHP Warning:  Attempt to read property "ID" on null in /home/mrleopar/funfactorylarnaca.com/wp-includes/link-template.php on line 409
+2026-11-18 03:25:10.613703      PHP Warning:  Attempt to read property "ID" on null in /home/mrleopar/funfactorylarnaca.com/wp-includes/link-template.php on line 394
+2026-11-18 03:25:10.511523      PHP Warning:  Trying to access array offset on false in /home/mrleopar/funfactorylarnaca.com/wp-content/plugins/playroom-core/inc/shortcodes/image-with-text/image-with-text.php on line 446
+2026-11-18 03:25:10.507757      PHP Warning:  Trying to access array offset on false in /home/mrleopar/funfactorylarnaca.com/wp-content/plugins/playroom-core/inc/shortcodes/image-with-text/image-with-text.php on line 446
+2026-11-18 03:25:10.505739      PHP Warning:  Trying to access array offset on false in /home/mrleopar/funfactorylarnaca.com/wp-content/plugins/playroom-core/inc/shortcodes/image-with-text/image-with-text.php on line 446
+2026-11-18 03:25:10.495490      PHP Warning:  Attempt to read property "ID" on null in /home/mrleopar/funfactorylarnaca.com/wp-includes/link-template.php on line 409
+2026-11-18 03:25:10.495455      PHP Warning:  Attempt to read property "ID" on null in /home/mrleopar/funfactorylarnaca.com/wp-includes/link-template.php on line 394
+2026-11-18 03:25:09.478851      PHP Warning:  The magic method Vc_Manager::__wakeup() must have public visibility in /home/mrleopar/funfactorylarnaca.com/wp-content/plugins/js_composer/include/classes/core/class-vc-manager.php on line 203
+2026-11-18 03:25:09.474202      PHP Warning:  The magic method Vc_Manager::__wakeup() must have public visibility in /home/mrleopar/funfactorylarnaca.com/wp-content/plugins/js_composer/include/classes/core/class-vc-manager.php on line 203
+2026-11-18 03:25:09.469751      PHP Warning:  The magic method Vc_Manager::__wakeup() must have public visibility in /home/mrleopar/funfactorylarnaca.com/wp-content/plugins/js_composer/include/classes/core/class-vc-manager.php on line 203
+2026-11-18 03:24:46.831182      PHP Warning:  The magic method Vc_Manager::__wakeup() must have public visibility in /home/mrleopar/funfactorylarnaca.com/wp-content/plugins/js_composer/include/classes/core/class-vc-manager.php on line 203

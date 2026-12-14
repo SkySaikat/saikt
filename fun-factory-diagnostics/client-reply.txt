@@ -1,0 +1,5 @@
+Hi all, I checked the hosting logs and made three fixes on Fun Factory: corrected a theme error that was crashing pages, increased PHP’s startup memory limit from 128 MB to 256 MB, and deactivated unused WooCommerce after confirming there are no orders or booking-payment products. Its data has been preserved, and the firewall remains active.
+
+The homepage and WordPress dashboard loaded successfully during testing. The homepage, article and login page also returned successful responses in the latest external checks. Please check the site again and let me know if you still see a problem, including the page and approximate time.
+
+The hosting account has also been hitting CPU, memory and disk I/O limits. I’ve sent the evidence to Hosting.com under ticket WNI-876-18349 for investigation. The immediate errors have been addressed, but I’m not treating the intermittent performance issue as fully resolved until the hosting cause is confirmed.

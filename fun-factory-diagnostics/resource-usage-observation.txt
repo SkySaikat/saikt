@@ -1,0 +1,457 @@
+Window: "cPanel - Resource usage", App: Google Chrome.
+0 standard window cPanel - Resource usage - Google Chrome – Saikat (Saikat main), Secondary Actions: Raise, URL: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/current
+	1 container cPanel - Resource usage - Google Chrome – Saikat (Saikat main), URL: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/current
+		2 container
+			3 container
+				4 scroll area
+					5 HTML content cPanel - Resource usage, URL: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/current
+						6 container
+							7 link Skip to main content, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#content
+							8 link Skip to main content, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#content
+							9 container
+								10 link cPanel logo, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/index.html
+								11 content list
+									12 link Tools, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/index.html
+									13 link Social Media Management, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/socialbee/index.html
+									14 link WordPress Management, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/wp-toolkit/index.live.php
+									15 link Manage Team, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/team-manager/index.html
+									16 link WordPress Manager by Softaculous, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/softaculous/index.live.php?act=software&soft=10101
+							17 container
+								18 combo box (settable)
+									19 search text field (settable) Search Tools (/)
+									20 text 
+								21 link Notifications, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/notifications/index.html.tt
+								22 button User Menu
+							23 container
+								24 heading Resource usage, Value: 1
+									25 text Resource usage
+								26 link Resource Usage, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/
+								27 content list
+									28 content list
+										29 link Dashboard, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/
+										30 link Current usage, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/current
+										31 link Snapshot, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/snapshot
+										32 link Options, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/options
+								33 progress indicator 0
+								34 heading Current usage, Value: 2
+									35 text Current usage
+								36 container
+									37 pop-up button Timeframe
+									38 text Today
+									39 pop-up button Time Unit
+									40 text Hour
+								41 container
+									42 heading Account total, Value: 3
+										43 text Account total
+									44 text ACCOUNT RESOURCES
+									45 table
+										46 row
+											47 column header 0-1
+												48 link Description
+													49 text Description
+											50 column header 0-1
+												51 text Usage
+											52 column header 0-1
+												53 text Limit
+											54 column header 0-1
+												55 link Fault
+													56 text Fault
+										57 row
+											58 cell
+												59 text SPEED Usage
+											60 cell
+												61 text 7%
+											62 cell
+												63 text 400%
+											64 cell
+												65 text -
+										66 row
+											67 cell
+												68 text I/O Usage
+											69 cell
+												70 text 0
+											71 cell
+												72 text 15MB/s
+											73 cell
+												74 text -
+										75 row
+											76 cell
+												77 text IOPS
+											78 cell
+												79 text 0
+											80 cell
+												81 text 8192
+											82 cell
+												83 text -
+										84 row
+											85 cell
+												86 text NPROC
+											87 cell
+												88 text 4
+											89 cell
+												90 text 150
+											91 cell
+												92 text -
+										93 row
+											94 cell
+												95 text Entry Processes
+											96 cell
+												97 text 2
+											98 cell
+												99 text 100
+											100 cell
+												101 text -
+										102 row
+											103 cell
+												104 text Physical Memory Usage
+											105 cell
+												106 text 673.28M
+											107 cell
+												108 text 4G
+											109 cell
+												110 text -
+									111 text i Current measurements do not include fault counts. Faults are shown for the selected period below.
+									112 container Chart mode
+										113 toggle button Interactive charts, Value: 1
+										114 toggle button Old mode, Value: 0
+									115 container Display
+										116 text Display
+										117 toggle button Lines, Value: 1
+										118 toggle button Bars, Value: 0
+									119 text 18 Nov 2026, 13:00:00 – 18 Nov 2026, 16:00:00 · Asia/Dhaka · Time Unit: 1h  · CPU: 100% represents the highest limit in this history
+									120 container
+										121 text CPU Faults: 2
+										122 pop-up button Open chart dialog
+									123 container Chart legend
+										124 text Average usage MySQL Limit Fault reported
+									125 image CPU. Use arrow keys to inspect intervals.
+									126 container
+										127 text Physical memory Faults: 54
+										128 pop-up button Open chart dialog
+									129 container Chart legend
+										130 text Average usage Limit Fault reported
+									131 image Physical memory. Use arrow keys to inspect intervals.
+									132 container
+										133 text IO Faults: 3
+										134 pop-up button Open chart dialog
+									135 container Chart legend
+										136 text Average usage MySQL Limit Fault reported
+									137 image IO. Use arrow keys to inspect intervals.
+									138 container
+										139 text IOPS Faults: 0
+										140 pop-up button Open chart dialog
+									141 container Chart legend
+										142 text Average usage Limit
+									143 image IOPS. Use arrow keys to inspect intervals.
+									144 container
+										145 text Entry processes Faults: 0
+										146 pop-up button Open chart dialog
+									147 container Chart legend
+										148 text Average usage Limit
+									149 image Entry processes. Use arrow keys to inspect intervals.
+									150 container
+										151 text Processes Faults: 0
+										152 pop-up button Open chart dialog
+									153 container Chart legend
+										154 text Average usage Limit
+									155 image Processes. Use arrow keys to inspect intervals.
+									156 container
+										157 text Faults
+										158 pop-up button Open chart dialog
+									159 text Faults per interval
+									160 image Fault counts. Use arrow keys to inspect intervals.
+									161 text Period totals CPU: 2 PMEM: 54 IO: 3 Tap or hover over a chart, or use arrow keys to inspect an interval.
+									162 disclosure triangle ? How to read this chart ▸
+										163 text ?
+										164 text How to read this chart
+										165 text ▸
+									166 heading Usage, Value: 4
+										167 text Usage
+									168 table
+										169 row
+											170 column header 0-1
+												171 link From
+													172 text From
+											173 column header 0-1
+												174 link To
+													175 text To
+											176 column header 2-4
+												177 text SPEED
+											178 column header 5-7
+												179 text PMEM
+											180 column header 8-10
+												181 text IO
+											182 column header 11-13
+												183 text EP
+											184 column header 14-16
+												185 text NPROC
+											186 column header 17-19
+												187 text IOPS
+										188 row
+											189 column header
+												190 link A
+													191 text A
+											192 column header
+												193 link L
+													194 text L
+											195 column header
+												196 link F
+													197 text F
+											198 column header
+												199 link A
+													200 text A
+											201 column header
+												202 link L
+													203 text L
+											204 column header
+												205 link F
+													206 text F
+											207 column header
+												208 link A
+													209 text A
+											210 column header
+												211 link L
+													212 text L
+											213 column header
+												214 link F
+													215 text F
+											216 column header
+												217 link A
+													218 text A
+											219 column header
+												220 link L
+													221 text L
+											222 column header
+												223 link F
+													224 text F
+											225 column header
+												226 link A
+													227 text A
+											228 column header
+												229 link L
+													230 text L
+											231 column header
+												232 link F
+													233 text F
+											234 column header
+												235 link A
+													236 text A
+											237 column header
+												238 link L
+													239 text L
+											240 column header
+												241 link F
+													242 text F
+										243 row
+											244 cell
+												245 text 18-11 13:00
+											246 cell
+												247 text 18-11 14:00
+											248 cell
+												249 text 15%
+											250 cell
+												251 text 400%
+											252 cell
+												253 text 2
+											254 cell
+												255 text 433.12M
+											256 cell
+												257 text 4G
+											258 cell
+												259 text 54
+											260 cell
+												261 text 276.2KB/s
+											262 cell
+												263 text 15MB/s
+											264 cell
+												265 text 2
+											266 cell
+												267 text 0.915
+											268 cell
+												269 text 100
+											270 cell
+												271 text 0
+											272 cell
+												273 text 1.983
+											274 cell
+												275 text 150
+											276 cell
+												277 text 0
+											278 cell
+												279 text 22.644
+											280 cell
+												281 text 8192
+											282 cell
+												283 text 0
+										284 row
+											285 cell
+												286 text 18-11 14:00
+											287 cell
+												288 text 18-11 15:00
+											289 cell
+												290 text 11%
+											291 cell
+												292 text 400%
+											293 cell
+												294 text 0
+											295 cell
+												296 text 342.05M
+											297 cell
+												298 text 4G
+											299 cell
+												300 text 0
+											301 cell
+												302 text 61.16KB/s
+											303 cell
+												304 text 15MB/s
+											305 cell
+												306 text 0
+											307 cell
+												308 text 1.034
+											309 cell
+												310 text 100
+											311 cell
+												312 text 0
+											313 cell
+												314 text 1.712
+											315 cell
+												316 text 150
+											317 cell
+												318 text 0
+											319 cell
+												320 text 6.017
+											321 cell
+												322 text 8192
+											323 cell
+												324 text 0
+										325 row
+											326 cell
+												327 text 18-11 15:00
+											328 cell
+												329 text 18-11 16:00
+											330 cell
+												331 text 10%
+											332 cell
+												333 text 400%
+											334 cell
+												335 text 0
+											336 cell
+												337 text 378.12M
+											338 cell
+												339 text 4G
+											340 cell
+												341 text 0
+											342 cell
+												343 text 147.34KB/s
+											344 cell
+												345 text 15MB/s
+											346 cell
+												347 text 1
+											348 cell
+												349 text 0.883
+											350 cell
+												351 text 100
+											352 cell
+												353 text 0
+											354 cell
+												355 text 1.333
+											356 cell
+												357 text 150
+											358 cell
+												359 text 0
+											360 cell
+												361 text 5.917
+											362 cell
+												363 text 8192
+											364 cell
+												365 text 0
+									366 pop-up button Show results 10
+										367 text Show results 
+										368 text 10
+							369 container
+								370 link cPanel logo, Help: cPanel, Value: cpanel.net/
+								371 text 134.0.71
+								372 content list
+									373 link Home, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/index.html
+									374 link Trademarks, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/trademarks.html
+									375 link Privacy Policy, Value: go.cpanel.net/privacy
+									376 link Documentation, Value: a2hosting.com/kb
+									377 link Give Feedback, Value: go.cpanel.net/give-feedback?utm_source=cpanel-feedback&cpanel_productversion=11.134.0.71&companyid=3185&cpanel_appkey=custom
+									378 link Help, Value: a2hosting.com/support
+		379 container
+			380 container
+				381 toolbar
+					382 button Back
+					383 button (disabled) Forward
+					384 button Reload
+					385 container
+						386 pop-up button View site information
+						387 text field (settable) Address and search bar, Placeholder: Ask Google or type a URL, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/current
+						388 button Bookmark this tab
+					389 container
+						390 pop-up button Cookie-Editor
+						391 pop-up button Ubuntu free online linux server
+						392 pop-up button 106.0.62.80
+IPvFoo v2.35
+Has access to this site
+						393 pop-up button Free VPN Proxy - 1VPN
+Has access to this site
+						394 pop-up button Extensions
+					395 tickbox Downloads
+					396 button Saikat (Saikat main)
+					397 pop-up button Relaunch to update
+				398 toolbar Bookmarks
+					399 toolbar Saved tab groups
+						400 button Tab groups
+					401 splitter Separator
+					402 bookmark button Unnamed bookmark for https://www.weaplay.com
+					403 bookmark button Epidemic Sound – Royalty free music and sound effects
+					404 bookmark button click.php
+					405 bookmark button GoTranscript: Transcription Services | Transcribe Audio/Video to Text
+					406 bookmark button new course
+					407 bookmark button Transfers1
+					408 bookmark button Blinkist: Serving curious minds.
+					409 bookmark button The Bulletin. Submit a design commemorating the 75th Anniversary of the Doomsday Clock | Threadless
+					410 bookmark button Gooten: Scale eCommerce with Print on Demand & Smart Supply Chain
+					411 bookmark button Επικοινωνια
+					412 pop-up button Menu containing hidden bookmarks
+					413 bookmark folder button All Bookmarks
+					414 splitter Separator
+			415 container
+				416 pop-up button Tab search
+				417 tab group
+					418 tab (settable, boolean) Sitemaps, Value: off
+					419 tab (settable, boolean) Sandra Alutu - PayIT123 Main Payit123 Global, Value: off
+					420 tab (settable, boolean) Login / hosting.com, Value: off
+					421 tab (selected, settable, boolean) cPanel - Resource usage, Value: on
+						422 button Close
+					423 tab (settable, boolean) WordPress Updates ‹ Fun Factory Larnaca — WordPress, Value: off
+					424 tab (settable, boolean) Media Library ‹ Fun Factory Larnaca — WordPress, Value: off
+					425 tab (settable, boolean) Edit "Main Home" with Elementor - High memory usage - 1.1 GB, Value: off
+					426 tab (settable, boolean) Dashboard ‹ Fun Factory Larnaca — WordPress, Value: off
+					427 tab (settable, boolean) www.funfactorylarnaca.com – Network error, Value: off
+					428 tab (settable, boolean) Fun Factory Larnaca – Fun Factory Larnaca, Value: off
+					429 tab (settable, boolean) View your shared item | 1Password, Value: off
+					430 tab (settable, boolean) Google Translate, Value: off
+					431 tab (settable, boolean) GoDaddy Subdomain DNS Instructions - Google Gemini, Value: off
+					432 tab (settable, boolean) Landing Page Subdomain — GoDaddy DNS Instructions, Value: off
+					433 tab (settable, boolean) Landing Page Subdomain — GoDaddy DNS Instructions, Value: off
+					434 tab (settable, boolean) 404-redirect-map - Google Sheets, Value: off
+				435 button New tab
+				436 button Open Gemini in Chrome
+	437 container
+		438 close button
+		439 zoom button
+440 menu bar
+	441 Chrome
+	442 File
+	443 Edit
+	444 View
+	445 History
+	446 Bookmarks
+	447 Profiles
+	448 Tab
+	449 Window
+	450 Help
+
+The focused UI element is 5 HTML content cPanel - Resource usage, URL: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/current

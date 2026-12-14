@@ -1,0 +1,30 @@
+Fun Factory diagnostics — 18 November 2026 (in progress)
+
+Confirmed from cPanel UI:
+Host: az1-ts111.a2hosting.com (A2 Hosting / hosting.com)
+Site: funfactorylarnaca.com
+Shared IP: 106.0.62.80
+Account-wide CPU, physical-memory and I/O limits reached within past 24 hours.
+Displayed history: 18 Nov 2026 13:00–16:00 Asia/Dhaka.
+Period faults: CPU 2, physical memory 54, I/O 3. Entry-process, process-count and IOPS faults 0.
+Configured limits: CPU 400%, memory 4 GB, I/O 15 MB/s, IOPS 8192, processes 150, entry processes 100.
+File usage: 577,009 / 600,000 (96.17%). This is close to the inode limit, not evidence that the limit was reached.
+Snapshot 13:49:11 shows many PHP workers executing funfactorylarnaca.com/index.php. HTTP snapshot shows concurrent .js.map requests taking roughly 9.9–11 seconds. These are source-map requests, not proof that existing small images take equally long.
+
+Confirmed runtime fatal error:
+2026-11-18T09:43:16+00:00 CRITICAL Uncaught Error: Call to undefined function tribe_is_month()
+wp-content/plugins/playroom-core/inc/title/layouts/breadcrumbs/helper.php:127
+Same error also logged at 07:14:12, 07:54:19, 09:18:57 and 09:41:25 UTC.
+The Events Calendar is installed but inactive; Playroom Core 1.2 is active.
+Logs found under wp-content/uploads/wc-logs/fatal-errors-*.log.
+Root error_log and wp-content/debug.log were absent at inspection.
+
+Update history from WP Toolkit (times exactly as displayed by Toolkit; timezone not independently verified):
+17 Nov 19:50:02: WooCommerce 9.0.2 → 11.3.0 completed.
+18 Nov 15:53:09: Elementor 3.22.3 → 4.4.1 completed.
+18 Nov 15:53:50: WPBakery update failed; licensing was given as a possible cause, not a confirmed diagnosis. WPBakery remains 6.1.
+PRO Elements 4.1.0 active; dashboard indicated its database updater was running. Elementor updater reported completion.
+LiteSpeed Cache 7.9.3 installed but inactive. A2 Optimized 3.0.13 active.
+Booked 2.4.4 active; frontend WooCommerce payment integration assets were seen in request snapshots. Dependency check required before removing WooCommerce.
+
+No site changes made yet. Investigation and before/after verification pending.

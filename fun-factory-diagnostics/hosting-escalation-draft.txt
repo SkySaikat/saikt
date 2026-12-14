@@ -1,0 +1,20 @@
+Subject: Fun Factory Larnaca intermittent HTTP 500/503 and CloudLinux resource faults
+
+Hello Hosting.com support,
+Please investigate intermittent errors and severe slowness for funfactorylarnaca.com on az1-ts111.a2hosting.com, cPanel account mrleopar.
+
+Confirmed evidence on 18 November 2026:
+- cPanel reports CPU, physical memory and I/O limits reached within the past 24 hours.
+- Resource history displayed for 13:00–16:00 Asia/Dhaka: CPU faults 2, physical-memory faults 54, I/O faults 3. Limits: CPU 400%, physical memory 4 GB, I/O 15 MB/s.
+- At 13:49:11, the snapshot shows many PHP workers for this site's index.php; concurrent JavaScript source-map requests were taking approximately 10–11 seconds.
+- The available SSL access log for 18 November contained 3,248 requests, including 111 HTTP 500s and 3 HTTP 503s at the time reviewed. Affected paths include / and /wp-admin/admin-ajax.php.
+- Recent cPanel PHP errors show: Allowed memory size of 134217728 bytes exhausted (tried to allocate 8388608 bytes), in wordfence/vendor/wordfence/wf-waf/src/lib/waf.php:509. One timestamp is 2026-11-18 03:13:40 server local time (UTC-07:00).
+- Account file usage is 577,009 / 600,000. This is near the limit; we have not confirmed an inode-limit fault.
+
+We raised this site’s initial web PHP memory_limit to 256M using per-site configuration and verified the effective value through an HTTP check. The firewall remains active. We have corrected a separate Playroom Core fatal error caused by unguarded calls to The Events Calendar functions while that plugin is inactive. We have also deactivated unused WooCommerce after checking that there are no orders or Booked payment products; its data is preserved.
+
+Please correlate the LVE faults with LiteSpeed/LSAPI, PHP and host-level logs. Identify which processes/sites consume the shared account's resources, whether workers are killed or queued, and whether there is a host storage or network bottleneck. Please recommend a remedy based on the evidence, and confirm the effective per-site PHP memory limit and safe account-level capacity. Do not disable the firewall or change other sites without discussing the proposed change.
+
+Please provide the relevant log excerpts and timestamps and let us know what has been fixed so we can retest.
+
+DRAFT ONLY — not sent.

@@ -1,0 +1,333 @@
+Window: "cPanel - Resource usage", App: Google Chrome.
+0 standard window cPanel - Resource usage - Google Chrome – Saikat (Saikat main), Secondary Actions: Raise, URL: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/snapshot/http-queries
+	1 container cPanel - Resource usage - Google Chrome – Saikat (Saikat main), URL: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/snapshot/http-queries
+		2 container
+			3 container
+				4 scroll area
+					5 HTML content cPanel - Resource usage, URL: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/snapshot/http-queries
+						6 container
+							7 link Skip to main content, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#content
+							8 link Skip to main content, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#content
+							9 container
+								10 link cPanel logo, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/index.html
+								11 content list
+									12 link Tools, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/index.html
+									13 link Social Media Management, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/socialbee/index.html
+									14 link WordPress Management, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/wp-toolkit/index.live.php
+									15 link Manage Team, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/team-manager/index.html
+									16 link WordPress Manager by Softaculous, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/softaculous/index.live.php?act=software&soft=10101
+							17 container
+								18 combo box (settable)
+									19 search text field (settable) Search Tools (/)
+									20 text 
+								21 link Notifications, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/notifications/index.html.tt
+								22 button User Menu
+							23 container
+								24 heading Resource usage, Value: 1
+									25 text Resource usage
+								26 link Resource Usage, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/
+								27 content list
+									28 content list
+										29 link Dashboard, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/
+										30 link Current usage, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/current
+										31 link Snapshot, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/snapshot
+										32 link Options, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/options
+								33 progress indicator 0
+								34 heading Snapshots, Value: 2
+									35 text Snapshots
+								36 container
+									37 button (disabled) Choose snapshot
+									38 button Choose snapshot: 13:49:43
+								39 container
+									40 heading Account total, Value: 3
+										41 text Account total
+									42 pop-up button November, 18
+										43 text November, 18
+									44 pop-up button Choose snapshot: 13:49:11 
+										45 text Choose snapshot: 13:49:11 
+									46 content list
+										47 content list
+											48 link Process list, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/snapshot/process-list
+											49 link Database Queries, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/snapshot/database-queries
+											50 link HTTP Queries, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/snapshot/http-queries
+									51 container
+										52 table
+											53 row
+												54 column header 0-1
+													55 link Method
+														56 text Method
+												57 column header 0-1
+													58 link Duration
+														59 text Duration
+												60 column header 0-1
+													61 link URL
+														62 text URL
+											63 row
+												64 cell
+													65 text "GET
+												66 cell
+													67 text 11.0s
+												68 cell
+													69 text funfactorylarnaca.com.mrleopard.group/wp-includes/js/jquery/ui/core.min.js.map
+											70 row
+												71 cell
+													72 text "GET
+												73 cell
+													74 text 11.0s
+												75 cell
+													76 text funfactorylarnaca.com.mrleopard.group/wp-content/plugins/booked/assets/js/spin.min.js.map
+											77 row
+												78 cell
+													79 text "GET
+												80 cell
+													81 text 11.0s
+												82 cell
+													83 text funfactorylarnaca.com.mrleopard.group/wp-content/plugins/booked/assets/js/functions.js.map
+											84 row
+												85 cell
+													86 text "GET
+												87 cell
+													88 text 11.0s
+												89 cell
+													90 text funfactorylarnaca.com.mrleopard.group/wp-content/plugins/woocommerce/assets/js/select2/select2.full.min.js.map
+											91 row
+												92 cell
+													93 text "GET
+												94 cell
+													95 text 11.0s
+												96 cell
+													97 text funfactorylarnaca.com.mrleopard.group/wp-includes/js/dist/i18n.min.js.map
+											98 row
+												99 cell
+													100 text "GET
+												101 cell
+													102 text 11.0s
+												103 cell
+													104 text funfactorylarnaca.com.mrleopard.group/wp-content/plugins/woocommerce/assets/js/js-cookie/js.cookie.min.js.map
+											105 row
+												106 cell
+													107 text "GET
+												108 cell
+													109 text 11.0s
+												110 cell
+													111 text funfactorylarnaca.com.mrleopard.group/wp-content/plugins/js_composer/assets/js/vendors/woocommerce-add-to-cart.js.map
+											112 row
+												113 cell
+													114 text "GET
+												115 cell
+													116 text 10.9s
+												117 cell
+													118 text funfactorylarnaca.com.mrleopard.group/wp-content/plugins/booked/includes/add-ons/woocommerce-payments//js/frontend-functions.js.map
+											119 row
+												120 cell
+													121 text "GET
+												122 cell
+													123 text 10.8s
+												124 cell
+													125 text funfactorylarnaca.com.mrleopard.group/wp-includes/js/jquery/ui/datepicker.min.js.map
+											126 row
+												127 cell
+													128 text "GET
+												129 cell
+													130 text 10.8s
+												131 cell
+													132 text funfactorylarnaca.com.mrleopard.group/wp-content/plugins/woocommerce/assets/js/frontend/add-to-cart.min.js.map
+											133 row
+												134 cell
+													135 text "GET
+												136 cell
+													137 text 10.8s
+												138 cell
+													139 text funfactorylarnaca.com.mrleopard.group/wp-content/plugins/custom-twitter-feeds/js/ctf-scripts.min.js.map
+											140 row
+												141 cell
+													142 text "GET
+												143 cell
+													144 text 10.8s
+												145 cell
+													146 text funfactorylarnaca.com.mrleopard.group/wp-includes/js/dist/hooks.min.js.map
+											147 row
+												148 cell
+													149 text "GET
+												150 cell
+													151 text 10.8s
+												152 cell
+													153 text funfactorylarnaca.com.mrleopard.group/wp-content/plugins/booked/assets/js/spin.jquery.js.map
+											154 row
+												155 cell
+													156 text "GET
+												157 cell
+													158 text 10.8s
+												159 cell
+													160 text funfactorylarnaca.com.mrleopard.group/wp-content/plugins/woocommerce/assets/js/frontend/woocommerce.min.js.map
+											161 row
+												162 cell
+													163 text "GET
+												164 cell
+													165 text 9.9s
+												166 cell
+													167 text funfactorylarnaca.com.mrleopard.group/wp-content/plugins/contact-form-7/includes/js/index.js.map
+											168 row
+												169 cell
+													170 text "GET
+												171 cell
+													172 text 9.9s
+												173 cell
+													174 text funfactorylarnaca.com.mrleopard.group/wp-content/plugins/revslider/public/assets/js/rs6.min.js.map
+											175 row
+												176 cell
+													177 text "GET
+												178 cell
+													179 text 9.9s
+												180 cell
+													181 text funfactorylarnaca.com.mrleopard.group/wp-content/plugins/playroom-core/assets/plugins/perfect-scrollbar/perfect-scrollbar.jquery.min.js.map
+											182 row
+												183 cell
+													184 text "GET
+												185 cell
+													186 text 9.9s
+												187 cell
+													188 text funfactorylarnaca.com.mrleopard.group/wp-content/plugins/ht-mega-for-elementor/assets/js/popper.min.js.map
+											189 row
+												190 cell
+													191 text "GET
+												192 cell
+													193 text 9.9s
+												194 cell
+													195 text funfactorylarnaca.com.mrleopard.group/wp-content/plugins/booked/includes/add-ons/frontend-agents/js/functions.js.map
+											196 row
+												197 cell
+													198 text "GET
+												199 cell
+													200 text 9.9s
+												201 cell
+													202 text funfactorylarnaca.com.mrleopard.group/wp-content/themes/playroom/assets/js/main.min.js.map
+											203 row
+												204 cell
+													205 text "GET
+												206 cell
+													207 text 9.9s
+												208 cell
+													209 text funfactorylarnaca.com.mrleopard.group/wp-content/plugins/stm-gdpr-compliance/assets/js/scripts.js.map
+											210 row
+												211 cell
+													212 text "GET
+												213 cell
+													214 text 9.9s
+												215 cell
+													216 text funfactorylarnaca.com.mrleopard.group/wp-content/plugins/contact-form-7/includes/swv/js/index.js.map
+											217 row
+												218 cell
+													219 text "GET
+												220 cell
+													221 text 9.9s
+												222 cell
+													223 text funfactorylarnaca.com.mrleopard.group/wp-content/plugins/playroom-core/assets/plugins/modernizr/modernizr.js.map
+											224 row
+												225 cell
+													226 text "GET
+												227 cell
+													228 text 9.9s
+												229 cell
+													230 text funfactorylarnaca.com.mrleopard.group/wp-content/plugins/qi-addons-for-elementor/assets/js/main.min.js.map
+											231 row
+												232 cell
+													233 text "GET
+												234 cell
+													235 text 9.9s
+												236 cell
+													237 text funfactorylarnaca.com.mrleopard.group/wp-content/plugins/revslider/public/assets/js/rbtools.min.js.map
+										238 container Page navigation
+											239 content list
+												240 link 1
+													241 text 1
+												242 link 2
+													243 text 2
+							244 container
+								245 link cPanel logo, Help: cPanel, Value: cpanel.net/
+								246 text 134.0.71
+								247 content list
+									248 link Home, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/index.html
+									249 link Trademarks, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/trademarks.html
+									250 link Privacy Policy, Value: go.cpanel.net/privacy
+									251 link Documentation, Value: a2hosting.com/kb
+									252 link Give Feedback, Value: go.cpanel.net/give-feedback?utm_source=cpanel-feedback&cpanel_productversion=11.134.0.71&companyid=3185&cpanel_appkey=custom
+									253 link Help, Value: a2hosting.com/support
+		254 container
+			255 container
+				256 toolbar
+					257 button Back
+					258 button (disabled) Forward
+					259 button Reload
+					260 container
+						261 pop-up button View site information
+						262 text field (settable) Address and search bar, Placeholder: Ask Google or type a URL, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/snapshot/http-queries
+						263 button Bookmark this tab
+					264 container
+						265 pop-up button Cookie-Editor
+						266 pop-up button Ubuntu free online linux server
+						267 pop-up button 106.0.62.80
+IPvFoo v2.35
+Has access to this site
+						268 pop-up button Free VPN Proxy - 1VPN
+Has access to this site
+						269 pop-up button Extensions
+					270 tickbox Downloads
+					271 button Saikat (Saikat main)
+					272 pop-up button Relaunch to update
+				273 toolbar Bookmarks
+					274 toolbar Saved tab groups
+						275 button Tab groups
+					276 splitter Separator
+					277 bookmark button Unnamed bookmark for https://www.weaplay.com
+					278 bookmark button Epidemic Sound – Royalty free music and sound effects
+					279 bookmark button click.php
+					280 bookmark button GoTranscript: Transcription Services | Transcribe Audio/Video to Text
+					281 bookmark button new course
+					282 bookmark button Transfers1
+					283 bookmark button Blinkist: Serving curious minds.
+					284 bookmark button The Bulletin. Submit a design commemorating the 75th Anniversary of the Doomsday Clock | Threadless
+					285 bookmark button Gooten: Scale eCommerce with Print on Demand & Smart Supply Chain
+					286 bookmark button Επικοινωνια
+					287 pop-up button Menu containing hidden bookmarks
+					288 bookmark folder button All Bookmarks
+					289 splitter Separator
+			290 container
+				291 pop-up button Tab search
+				292 tab group
+					293 tab (settable, boolean) Sitemaps, Value: off
+					294 tab (settable, boolean) Sandra Alutu - PayIT123 Main Payit123 Global, Value: off
+					295 tab (settable, boolean) Login / hosting.com, Value: off
+					296 tab (selected, settable, boolean) cPanel - Resource usage, Value: on
+						297 button Close
+					298 tab (settable, boolean) WordPress Updates ‹ Fun Factory Larnaca — WordPress, Value: off
+					299 tab (settable, boolean) Media Library ‹ Fun Factory Larnaca — WordPress, Value: off
+					300 tab (settable, boolean) Edit "Main Home" with Elementor - High memory usage - 1.1 GB, Value: off
+					301 tab (settable, boolean) Dashboard ‹ Fun Factory Larnaca — WordPress, Value: off
+					302 tab (settable, boolean) www.funfactorylarnaca.com – Network error, Value: off
+					303 tab (settable, boolean) Fun Factory Larnaca – Fun Factory Larnaca, Value: off
+					304 tab (settable, boolean) View your shared item | 1Password, Value: off
+					305 tab (settable, boolean) Google Translate, Value: off
+					306 tab (settable, boolean) GoDaddy Subdomain DNS Instructions - Google Gemini, Value: off
+					307 tab (settable, boolean) Landing Page Subdomain — GoDaddy DNS Instructions, Value: off
+					308 tab (settable, boolean) Landing Page Subdomain — GoDaddy DNS Instructions, Value: off
+					309 tab (settable, boolean) 404-redirect-map - Google Sheets, Value: off
+				310 button New tab
+				311 button Open Gemini in Chrome
+		312 text https://az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/snapshot/http-queries
+	313 container
+		314 close button
+		315 zoom button
+316 menu bar
+	317 Chrome
+	318 File
+	319 Edit
+	320 View
+	321 History
+	322 Bookmarks
+	323 Profiles
+	324 Tab
+	325 Window
+	326 Help
+
+The focused UI element is 50 link HTTP Queries, Value: az1-ts111.a2hosting.com:2083/cpsess[REDACTED]/frontend/jupiter/resource_usage/resource_usage.live.pl#/snapshot/http-queries
