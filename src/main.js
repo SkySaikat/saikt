@@ -4,6 +4,7 @@ import './site.css';
 import Lenis from 'lenis';
 import {projects,expertise} from './data.js';
 import {initFrames} from './frames.js';
+import {initLoader} from './loader.js';
 import {initContact} from './contact.js';
 import {renderFeatured,renderProjectDetail} from './project-renderer.js';
 
@@ -12,6 +13,7 @@ const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
 const html=document.documentElement,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const featured=projects.slice(0,6);
 let world=null,lenis=null;
+const loading=initLoader();
 const live=()=>html.classList.contains('live');
 
 /* ---------- Dialogs ---------- */
@@ -175,12 +177,13 @@ const wanted=()=>motion.checked&&!motion.disabled&&roomy();
 let making=null;
 function makeWorld(){
   return making??=(async()=>{
-    const [{createWorld},{TextureLoader}]=await Promise.all([import('./world/world.js'),import('three')]);
+    const [{createWorld},{TextureLoader}]=await Promise.all([import('./world/world.js'),import('three')]);loading.mark(.3);
+    let ready=0;const part=promise=>promise.then(v=>{loading.mark(.3+ ++ready*.1);return v});
     const loader=new TextureLoader();
-    const [portrait,worn]=await Promise.all([loader.loadAsync('/assets/portrait/portrait-bare.webp'),loader.loadAsync('/assets/portrait/portrait-cut.webp'),document.fonts.load('900 100px "Anybody Variable"'),document.fonts.load('700 100px "Anybody Variable"')]);
+    const [portrait,worn]=await Promise.all([part(loader.loadAsync('/assets/portrait/portrait-bare.webp')),part(loader.loadAsync('/assets/portrait/portrait-cut.webp')),part(document.fonts.load('900 100px "Anybody Variable"')),part(document.fonts.load('700 100px "Anybody Variable"'))]);
     const made=createWorld({canvas:$('#world'),portrait,worn,featured,onPortal:onFrame,
       onLost(){motion.disabled=true;leave()},onRestored(){motion.disabled=false;sync()}});
-    made.setTint(frame.current.tint,frame.current.solid);await made.warm();
+    made.setTint(frame.current.tint,frame.current.solid);loading.mark(.8);await made.warm();loading.mark(.95);
     made.setTint(frame.current.tint,frame.current.solid);new ResizeObserver(measure).observe($('#main'));
     if(import.meta.env.DEV)window.__world=made;
     return made;
@@ -214,4 +217,6 @@ addEventListener('pagehide',()=>{try{sessionStorage.setItem('saikat-place',JSON.
 let saved=null;try{if(performance.getEntriesByType('navigation')[0]?.type!=='navigate')saved=JSON.parse(sessionStorage.getItem('saikat-place'))}catch{}
 if(saved)returnTo(saved);else openFromHash();
 let moved=false;for(const type of ['wheel','touchmove','keydown','pointerdown'])addEventListener(type,()=>{moved=true},{once:true,passive:true});
-sync().then(()=>{if(!live()||moved)return;if(saved)returnTo(saved);else if(location.hash&&!location.hash.startsWith('#project-'))openFromHash()});
+// On a very slow connection, show the still version; the 3D joins when it is ready.
+setTimeout(()=>loading.finish(),9000);
+sync().then(()=>{loading.finish();if(!live()||moved)return;if(saved)returnTo(saved);else if(location.hash&&!location.hash.startsWith('#project-'))openFromHash()});

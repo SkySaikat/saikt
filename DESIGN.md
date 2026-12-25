@@ -49,3 +49,6 @@ Text is ink `#1c1030` or paper `#f1fbfa`. Signal red `#ff4f38` marks the selecte
 ## Images
 
 The hero uses two photographs of the same moment, one with glasses and one without, aligned to each other. The 3D pair replaces the real one; the still version shows the photo with glasses. The 3D frame follows the proportions of the real pair. The projects without a screenshot use illustrations rendered from clear acetate; they are labelled as illustrations in their alt text.
+
+## Loading
+The loading moment is an eye test. The lenses fill with the opening's marigold as files arrive, the score sharpens from 20/200 to 20/20, and the page opens through one lens. It takes about two and a half seconds on a first visit and less on a return visit. It is skipped for reduced motion, very short screens and direct project links, and it never waits more than nine seconds before showing the still version.

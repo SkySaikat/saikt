@@ -27,7 +27,8 @@ export function buildScore({H, W, mobile}) {
   key(b.focus.at(.84), {x:.55, y:-.62, follow:0, ry:-.7, rx:.3}, {x:.3, y:-.78, w:.5});
   // About: resting beside the story, turning as you read.
   key(b.about.top - H * .1, {x:.3, y:-.5, w:.32, rx:.32, ry:-.75, rz:.06, z:1}, {x:.2, y:.1, w:.6});
-  key(b.about.top + Math.max(H * .3, b.about.height - H * 1.0), {x:.78, y:-.52, rx:.2, ry:-.75 - TAU * .85}, {x:.3, y:.78, w:.4});
+  // On phones the words fill the screen, so the glasses leave with the photo.
+  key(b.about.top + (mobile ? H * .52 : Math.max(H * .3, b.about.height - H)), {x:.78, y:-.52, rx:.2, ry:-.75 - TAU * .85}, {x:.3, y:1.5, w:.4});
   // Work: crossing sides ahead of every project.
   key(b.work.top - H * .72, {x:0, y:0, w:.46, rx:-TAU, ry:-TAU, rz:0, z:1.5}, {w:.9});
   const count = 6;
