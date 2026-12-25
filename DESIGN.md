@@ -52,3 +52,7 @@ The hero uses two photographs of the same moment, one with glasses and one witho
 
 ## Loading
 The loading moment is an eye test. The lenses fill with the opening's marigold as files arrive, the score sharpens from 20/200 to 20/20, and the page opens through one lens. It takes about two and a half seconds on a first visit and less on a return visit. It is skipped for reduced motion, very short screens and direct project links, and it never waits more than nine seconds before showing the still version.
+
+## The opening on phones
+
+The portrait and the name stand directly on the introduction, which is plain dark type on the marigold: no panel. The height of the introduction and the menu are measured in `layout()` in `src/world/world.js`, so the name is never covered, whatever toolbars the browser shows. On scroll he settles down and pushes the words out.

@@ -158,7 +158,7 @@ function smooth(on){
   if(on&&!lenis){lenis=new Lenis({lerp:.09,wheelMultiplier:.9});const loop=t=>{if(!lenis)return;lenis.raf(t);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
   if(!on&&lenis){lenis.destroy();lenis=null}
 }
-const cleared=()=>{[heroLead,heroCue,...features,...lensed,$('.skills-copy'),$('.words h2'),$('.contact footer')].forEach(e=>{e._o=undefined;e.classList.remove('off');e.style.opacity=e.style.transform=e.style.width=''});skills.forEach((s,i)=>{s.open=i===0});step=-1};
+const cleared=()=>{heroLead.style.translate='';[heroLead,heroCue,...features,...lensed,$('.skills-copy'),$('.words h2'),$('.contact footer')].forEach(e=>{e._o=undefined;e.classList.remove('off');e.style.opacity=e.style.transform=e.style.width=''});skills.forEach((s,i)=>{s.open=i===0});step=-1};
 // Hidden words stay readable by keyboard and screen reader; focusing them brings their scene.
 document.addEventListener('focusin',event=>{
   if(!live()||!event.target.matches(':focus-visible'))return;

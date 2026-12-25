@@ -88,22 +88,25 @@ export function createWorld({canvas, portrait, worn, featured, onPortal, onLost,
   const follow = {x:0, y:0, w:0};
   const facePose = {position:new THREE.Vector3(), quaternion:new THREE.Quaternion(), scale:1};
   const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e1 = new THREE.Euler(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3();
-  const hero = {size:1, x:0, y:0};
+  const hero = {size:1, x:0, y:0, ground:0}, lead = document.querySelector('.hero-lead'), bar = document.querySelector('.bar');
 
   function layout() {
     W = innerWidth; H = canvas.clientHeight || innerHeight; mobile = W < 820 || W / H < .9;
     renderer.setPixelRatio(pixelRatio); renderer.setSize(W, H, false);
     camera.aspect = W / H; camera.updateProjectionMatrix(); halfW = halfH * camera.aspect;
     back.material.uniforms.uAspect.value = camera.aspect;
-    hero.size = mobile ? Math.min(halfH * 1.94, halfW * 3.8) : Math.min(halfH * 1.94, halfW * 1.3);
+    // On phones he stands on the introduction: the space between the menu and the words is measured, never guessed.
+    const unit = 2 * halfH / H; hero.ground = mobile ? Math.max(0, H - lead.offsetTop) * unit : 0;
+    hero.size = mobile ? Math.min((2 * halfH - hero.ground - (bar.offsetHeight - 10) * unit) / .953, halfW * 3.8) : Math.min(halfH * 1.94, halfW * 1.3);
     hero.x = mobile ? hero.size * .05 : halfW * .4; hero.y = -halfH + hero.size / 2 - .02;
     const depthScale = z => (10 - z) / 10;
     const place = (m, width, left, bottom) => { const k = depthScale(m.position.z), h = width / m.userData.ratio; m.scale.set(width * k, h * k, 1); m.position.x = (left + width / 2) * k; m.position.y = (bottom + h / 2) * k; };
     drawType(first, [{text:'SAIKAT', fit:1, weight:900, stretch:'ultra-expanded', track:-.035, lead:.86}], 2048);
     drawType(last, [{text:'CHOWDHURY', fit:1, weight:900, stretch:mobile ? 'normal' : 'expanded', track:-.03, lead:.86}], 2048);
     const edge = halfW * (mobile ? .045 : .03);
-    if (mobile) { const w = halfW * 2 - edge; place(last, w, -halfW + edge / 2, -halfH * .45); place(first, w, -halfW + edge / 2, -halfH * .45 + w / last.userData.ratio * .72); }
+    if (mobile) { const w = halfW * 2 - edge; place(last, w, -halfW + edge / 2, -halfH); place(first, w, -halfW + edge / 2, -halfH + w / last.userData.ratio * .78); }
     else { const w = halfW * 2 - edge; place(last, w, -halfW + edge / 2, -halfH * .99); place(first, w * .66, -halfW + edge / 2, -halfH * .99 + w / last.userData.ratio * .78); }
+    for (const m of [first, last]) m.userData.y = m.position.y;
     drawType(manifesto, mobile
       ? [{text:'EVERY IDEA', fit:1, weight:900, stretch:'expanded'}, {text:'STARTS AS', fit:.86, weight:850, stretch:'normal'}, {text:'A BLUR. I WORK', fit:.8, weight:800, stretch:'normal'}, {text:'UNTIL YOU CAN SEE', fit:.72, weight:700, stretch:'normal', lead:1.05}, {text:'EXACTLY WHAT WE', fit:.6, weight:700, stretch:'normal', lead:1.1}, {text:'ARE BUILDING.', fit:.46, weight:700, stretch:'normal', lead:1.1}]
       : [{text:'EVERY IDEA', fit:1, weight:900, stretch:'ultra-expanded', track:-.03, lead:.84}, {text:'STARTS AS A BLUR.', fit:.86, weight:850, stretch:'expanded', lead:.94}, {text:'I WORK UNTIL YOU CAN SEE', fit:.68, weight:800, stretch:'normal', lead:1.12}, {text:'EXACTLY WHAT WE ARE BUILDING.', fit:.5, weight:700, stretch:'normal', lead:1.25}]);
@@ -186,8 +189,11 @@ export function createWorld({canvas, portrait, worn, featured, onPortal, onLost,
     state.scroll = scrollY;
     pointer.sx = damp(pointer.sx, pointer.x, 5, dt); pointer.sy = damp(pointer.sy, pointer.y, 5, dt);
     const pose = sample(S.keys, state.scroll), p = S.progress(state.scroll);
-    // On phones he stands a little higher while the introduction covers the edge of the photo.
-    hero.lift = mobile ? halfH * .12 * (1 - ease(clamp((p.hero - .02) / .1))) : 0;
+    // On phones he and his name stand on the introduction, then settle into its place as it leaves.
+    hero.lift = hero.ground * (1 - ease(clamp((p.hero - .03) / .15)));
+    // He pushes the words down as he goes, so the two never overlap.
+    lead.style.translate = hero.ground ? `0 ${((hero.ground - hero.lift) / (2 * halfH) * H).toFixed(1)}px` : '';
+    for (const m of [first, last]) m.position.y = m.userData.y + hero.lift * (10 - m.position.z) / 10;
     // At rest this is simply the photo of him wearing his own glasses. As scrolling starts the 3D pair
     // fades in exactly over them, then the photo changes to the one without. Other colours are 3D from the start.
     const swap = state.ownPair ? p.hero : 1;
