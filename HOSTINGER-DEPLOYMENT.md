@@ -40,7 +40,7 @@ Optional `TRUST_PROXY_HOPS` should only be set after Hostinger confirms the exac
 ## Release and verify
 
 1. Publish the updated repository revision, select the server-side settings above, save the runtime variables, and redeploy the existing app.
-2. `GET /api/contact/status` must return HTTP 200, `Content-Type: application/json`, and `{"available":true}`. This checks configuration presence, not actual inbox delivery.
+2. `GET /api/contact/status` must return HTTP 200, `Content-Type: application/json`, and `{"available":true}`. This now signs in to the mailbox, so `false` means the password is missing or rejected (the server log shows `contact_login_failed EAUTH 535`). It does not prove inbox delivery.
 3. A JSON POST with an invalid message must return a JSON validation error, not HTML. A valid inquiry is acknowledged only after Hostinger SMTP accepts the recipient. No real test message has been sent by this task.
 4. Check `/sitemap.xml`, `/robots.txt`, `/llms.txt`, and `/downloads/saikat-chowdhury-cv.pdf`. Unknown pages should return 404.
 5. Submit `https://saikatchowdhury.com/sitemap.xml` in Google Search Console and Bing Webmaster Tools after release. Use URL Inspection to check the live homepage.

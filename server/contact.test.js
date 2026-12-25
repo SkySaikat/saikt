@@ -48,6 +48,16 @@ test('missing SMTP settings report unavailable, never a false success',async()=>
   assert.deepEqual((await request(handler,{method:'GET',path:'/api/contact/status'})).data,{available:false});
   const response=await request(handler);assert.equal(response.code,503);assert.match(response.data.error,/has not been sent/);
 });
+test('a rejected mailbox login reports unavailable, is remembered briefly, and recovers',async t=>{
+  t.mock.method(console,'error',()=>{});
+  let time=1000,checks=0,works=false;
+  const sender={...fakeSender(),verify:async()=>{checks++;if(!works)throw Object.assign(new Error('secret detail'),{code:'EAUTH',responseCode:535})}};
+  const handler=createContactMiddleware({sender,now:()=>time}),status=async()=>(await request(handler,{method:'GET',path:'/api/contact/status'})).data;
+  assert.deepEqual(await Promise.all([status(),status()]),[{available:false},{available:false}]);assert.equal(checks,1);
+  assert.deepEqual(await status(),{available:false});assert.equal(checks,1);
+  assert.doesNotMatch(JSON.stringify(console.error.mock.calls.map(c=>c.arguments)),/secret/);
+  works=true;time+=2*60*1000+1;assert.deepEqual(await status(),{available:true});assert.equal(checks,2);
+});
 test('delivery failures and rejected recipients return useful errors without private details',async()=>{
   for(const options of [{fail:true},{reject:true}]){
     const result=await request(createContactMiddleware({sender:fakeSender(options)}));

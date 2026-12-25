@@ -20,3 +20,12 @@ export async function submitInquiry(values,{fetcher=fetch}={}){
   if(!response.ok||data.ok!==true)throw new Error(typeof data.error==='string'?data.error:unavailable);
   return data;
 }
+
+// When the server cannot send, hand the finished message to the visitor's own email app.
+export function draftEmail(values){
+  const body=[values.message,'',`Name: ${values.name}`,`Email: ${values.email}`,`Budget: ${values.budget||'Let’s discuss'}`].join('\n');
+  const link=text=>`mailto:hi@saikatchowdhury.com?subject=${encodeURIComponent(`Portfolio inquiry: ${values.service}`)}&body=${encodeURIComponent(text)}`;
+  // Some email apps cut long links short, so long messages are pasted instead.
+  const long=link(body).length>1900;
+  return {body,long,href:link(long?'(Paste your message here. It has been copied for you.)':body),full:link(body)};
+}

@@ -64,13 +64,33 @@ async function readJson(req){
   catch{throw new Error('Please submit a valid contact form.')}
 }
 
+// Only a short error code is logged: never credentials, addresses or message text.
+function logFailure(stage,error){console.error(`contact_${stage}_failed`,String(error?.code||'UNKNOWN').slice(0,40),Number(error?.responseCode)||'')}
+
+// Having a password is not enough: ask the mail server whether it accepts it, and remember the answer for a while.
+function createAvailability(sender,now){
+  let known=null,checking=null;
+  return async()=>{
+    if(!sender)return false;if(!sender.verify)return true;
+    if(known&&known.until>now())return known.ok;
+    checking??=(async()=>{
+      let ok=false,timer;
+      try{await Promise.race([sender.verify(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(new Error('Timed out'),{code:'ETIMEDOUT'})),6000)})]);ok=true}
+      catch(error){logFailure('login',error)}
+      finally{clearTimeout(timer)}
+      known={ok,until:now()+(ok?10:2)*60*1000};checking=null;return ok;
+    })();
+    return checking;
+  };
+}
+
 // SMTP details never enter the browser. Shared by production, dev, and preview.
 export function createContactMiddleware({env={},sender=createSmtpSender(env),now=Date.now,getClientIp=req=>req.socket.remoteAddress}={}){
-  const attempts=new Map();
+  const attempts=new Map(),isAvailable=createAvailability(sender,now);
   return async function contact(req,res,next){
     const path=req.url?.split('?')[0];
     if(path!=='/api/contact'&&path!=='/api/contact/status'){next();return}
-    if(path==='/api/contact/status'&&req.method==='GET'){json(res,200,{available:Boolean(sender)});return}
+    if(path==='/api/contact/status'&&req.method==='GET'){json(res,200,{available:await isAvailable()});return}
     if(path!=='/api/contact'||req.method!=='POST'){json(res,405,{error:'Method not allowed.'},{Allow:path.endsWith('/status')?'GET':'POST'});return}
     // Same-origin JSON only. Do not trust arbitrary forwarding headers for identity.
     const origin=req.headers.origin;
@@ -95,7 +115,8 @@ export function createContactMiddleware({env={},sender=createSmtpSender(env),now
       const accepted=(result.accepted||[]).map(address=>String(typeof address==='string'?address:address.address).toLowerCase());
       if(!accepted.includes(RECIPIENT))throw new Error('Recipient not accepted');
       json(res,200,{ok:true});
-    }catch{
+    }catch(error){
+      logFailure('send',error);
       // Do not return SMTP errors, credentials, or message content to visitors/logs.
       json(res,502,{error:'Your message could not be sent right now. Please try again later or email hi@saikatchowdhury.com directly.'});
     }
