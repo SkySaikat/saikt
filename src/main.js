@@ -1,118 +1,217 @@
-import '@fontsource-variable/dm-sans';
-import '@fontsource-variable/space-grotesk';
-import '@fontsource-variable/manrope';
-import '@fontsource/ibm-plex-mono/400.css';
-import './style.css';
-import './enhancements.css';
-import './readability.css';
-import './content.css';
-import {projects, expertise} from './data.js';
-import {initThemes} from './themes.js';
+import '@fontsource-variable/anybody/standard.css';
+import '@fontsource-variable/instrument-sans/wght.css';
+import './site.css';
+import Lenis from 'lenis';
+import {projects,expertise} from './data.js';
+import {initFrames} from './frames.js';
 import {initContact} from './contact.js';
-import {projectVisual, renderExpertise} from './project-renderer.js';
+import {renderFeatured,renderProjectDetail} from './project-renderer.js';
 
 const $=(selector,root=document)=>root.querySelector(selector);
-const $$=(selector,root=document)=>Array.from(root.querySelectorAll(selector));
-const escapeHtml=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-let motionPaused=reducedMotion.matches,scene=null;
-document.body.dataset.intro=motionPaused?'ready':'waiting';
-const themeManager=initThemes(color=>scene?.setAccent(color));
+const $$=(selector,root=document)=>[...root.querySelectorAll(selector)];
+const html=document.documentElement,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const featured=projects.slice(0,6);
+let world=null,lenis=null;
+const live=()=>html.classList.contains('live');
 
-let filter='all',expanded=false;
-function renderProjects(){
-  const list=projects.filter(p=>filter==='all'||p.category.includes(filter));
-  const visible=expanded||filter!=='all'?list:list.slice(0,6);
-  const visibleIds=new Set(visible.map(p=>p.id));
-  $$('.project-card').forEach(card=>{card.hidden=!visibleIds.has(card.id.replace('project-',''))});
-  $('#work-count').textContent=`SHOWING ${String(visible.length).padStart(2,'0')} OF ${String(list.length).padStart(2,'0')}`;
-  $('[data-filter="all"] span').textContent=projects.length;
-  $('#show-more').hidden=filter!=='all';
-  $('#show-more').innerHTML=expanded?'Show selected work <span>↑</span>':'More from the archive <span>↓</span>';
-
-}
-$$('[data-filter]').forEach(button=>button.addEventListener('click',()=>{filter=button.dataset.filter;$$('[data-filter]').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button))});renderProjects()}));
-$('#show-more').addEventListener('click',()=>{expanded=!expanded;renderProjects();if(!expanded)$('#work').scrollIntoView({behavior:motionPaused?'instant':'smooth'})});
-renderProjects();
-$$('.project-card-button').forEach(button=>button.addEventListener('click',()=>openProject(button.dataset.project)));
-$$('[data-project-notes]').forEach(summary=>summary.addEventListener('click',event=>{event.preventDefault();openProject(summary.dataset.projectNotes)}));
-
-$('#expertise-list').innerHTML=renderExpertise(expertise);
-
+/* ---------- Dialogs ---------- */
 let lastFocus=null;
-function openDialog(dialog){lastFocus=document.activeElement;dialog.showModal();document.body.classList.add('modal-open')}
-function closeDialog(dialog){dialog.close()}
-$$('dialog').forEach(dialog=>{ $('.dialog-close',dialog).addEventListener('click',()=>closeDialog(dialog));dialog.addEventListener('click',event=>{if(event.target===dialog){const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)closeDialog(dialog)}});dialog.addEventListener('close',()=>{document.body.classList.remove('modal-open');lastFocus?.focus({preventScroll:true})})});
+function openDialog(dialog){lastFocus=document.activeElement;dialog.showModal();lenis?.stop()}
+$$('dialog').forEach(dialog=>{
+  $('.dialog-close',dialog).addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close()});
+  dialog.addEventListener('close',()=>{if($('dialog[open]'))return;lenis?.start();lastFocus?.focus({preventScroll:true})});
+});
 function openProject(id){
   const p=projects.find(item=>item.id===id);if(!p)return;
-  $('#project-detail').innerHTML=`<div class="project-detail-visual">${projectVisual(p,'detail-')}</div><div class="project-detail-body"><p class="project-detail-label">${p.label}</p><h2 id="project-dialog-title">${p.title}</h2><p>${p.description}</p><div class="skill-chips">${p.tags.map(t=>`<span>${t}</span>`).join('')}</div><div class="project-detail-columns"><div><h3>The work</h3><ul>${p.features.map(t=>`<li>${t}</li>`).join('')}</ul></div><div><h3>The building blocks</h3><ul>${p.architecture.map(t=>`<li>${t}</li>`).join('')}</ul></div></div><div class="detail-action">${p.url?`<a class="button button-primary" href="${p.url}" target="_blank" rel="noopener noreferrer">Visit live website <span>↗</span></a>`:`<a class="button button-outline" href="mailto:hi@saikatchowdhury.com?subject=${encodeURIComponent(`Tell me about ${p.title}`)}">Let’s talk about this project <span>↗</span></a>`}${p.repo?`<a class="text-link" href="${p.repo}" target="_blank" rel="noopener noreferrer">View source on GitHub ↗</a>`:''}</div></div>`;
-  $('#project-dialog').setAttribute('aria-labelledby','project-dialog-title');openDialog($('#project-dialog'));
+  const dialog=$('#project-dialog');if(dialog.open)dialog.close();
+  $('#project-detail').innerHTML=renderProjectDetail(p);dialog.setAttribute('aria-labelledby','project-dialog-title');openDialog(dialog);dialog.scrollTop=0;
 }
+$('#featured').innerHTML=featured.map(renderFeatured).join('');
+document.addEventListener('click',event=>{const b=event.target.closest('[data-project]');if(b)openProject(b.dataset.project)});
 
+/* ---------- Project index ---------- */
+$$('[data-filter]').forEach(button=>button.addEventListener('click',()=>{
+  const filter=button.dataset.filter;let shown=0;
+  $$('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  $$('.row').forEach(row=>{const p=projects.find(item=>item.id===row.dataset.id);row.hidden=filter!=='all'&&!p.category.includes(filter);if(!row.hidden)shown++});
+  $('#work-count').textContent=`${shown} project${shown===1?'':'s'}`;measure();
+}));
+$$('.row').forEach(row=>{
+  const show=()=>world?.preview(projects.find(p=>p.id===row.dataset.id).image);
+  row.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')show()});row.addEventListener('focusin',show);
+});
+$('.rows').addEventListener('pointerleave',()=>world?.preview(null));$('.rows').addEventListener('focusout',event=>{if(!$('.rows').contains(event.relatedTarget))world?.preview(null)});
 
-function openProjectAnchor(){
-  const id=location.hash.replace('#project-','');
-  if(location.hash.startsWith('#project-')&&projects.some(p=>p.id===id)){
-    if($('#project-dialog').open)$('#project-dialog').close();
-    openProject(id);
-  }
+/* ---------- Skills: one part of the glasses each ---------- */
+const skills=$$('.skill');let step=-1;
+const stepAt=i=>world.state.score.boxes.expertise.at(.11+(i+.5)/6*.77);
+function setStep(i){if(i===step)return;step=i;skills.forEach((s,n)=>{s.open=n===i});world?.highlight(skills[i]?.dataset.part||null)}
+skills.forEach((skill,i)=>$('summary',skill).addEventListener('click',event=>{if(!live())return;event.preventDefault();go(stepAt(i))}));
+
+/* ---------- Moving around ---------- */
+// Where a section reads best in the 3D version.
+function destination(id){
+  // The page may have just changed length (project filter), so measure before aiming.
+  lenis?.resize();world?.refresh();
+  const boxes=world.state.score.boxes,skill=/^#expertise-(\d)$/.exec(id);
+  if(id==='#home')return 0;if(id==='#contact')return document.documentElement.scrollHeight-innerHeight;
+  if(id==='#work')return boxes.work.at(.05);if(id==='#testimonials')return boxes.testimonials.at(.25);
+  if(id==='#expertise')return stepAt(0);if(skill)return stepAt(skill[1]-1);
+  return $(id).getBoundingClientRect().top+scrollY;
 }
-window.addEventListener('hashchange',openProjectAnchor);
-openProjectAnchor();
-
-// A local command palette. No model calls, API keys, or personal data leave this page.
-const commands=[...projects.map(p=>({title:p.title,detail:p.tags.join(' · '),icon:p.category.includes('ai')?'⌘':'↗',keywords:[p.subtitle,p.description,...p.category].join(' '),run:()=>openProject(p.id)})),...expertise.map((e,i)=>({title:e.title,detail:e.skills.join(' · '),keywords:e.skills.join(' '),icon:'✳',run:()=>{const row=$$('.expertise-row')[i];row.open=true;row.scrollIntoView({behavior:motionPaused?'instant':'smooth',block:'center'});$('summary',row).focus({preventScroll:true})}})),{title:'Start a conversation',detail:'hi@saikatchowdhury.com',keywords:'email contact hire availability',icon:'↗',run:()=>$('#contact').scrollIntoView({behavior:motionPaused?'instant':'smooth'})},{title:'About Saikat',detail:'Developer, team lead, and founder',keywords:'about founder experience wonder web studio',icon:'+',run:()=>$('#about').scrollIntoView({behavior:motionPaused?'instant':'smooth'})}];
-let matchingCommands=[],selectedResult=0;
-function updateSearch(){
-  const query=$('#search-input').value.toLowerCase().trim();
-  matchingCommands=commands.filter(c=>`${c.title} ${c.detail} ${c.keywords}`.toLowerCase().includes(query)).slice(0,query?14:6);selectedResult=0;
-  $('#search-results').innerHTML=matchingCommands.length?matchingCommands.map((c,i)=>`<button class="search-result ${i===0?'selected':''}" data-result="${i}"><span class="result-icon">${c.icon}</span><span class="result-copy"><strong>${escapeHtml(c.title)}</strong><small>${escapeHtml(c.detail)}</small></span><span class="result-arrow">↗</span></button>`).join(''):'<p class="search-empty">No matches yet. Try “MCP”, “React”, or “contact”.</p>';
-  $$('.search-result').forEach(button=>button.addEventListener('click',()=>runResult(Number(button.dataset.result))));
+function jump(top){if(lenis)lenis.scrollTo(top,{immediate:true,force:true});else scrollTo({top,behavior:'instant'})}
+function openFromHash(){
+  const id=location.hash;if(id.startsWith('#project-'))return openProject(id.slice(9));
+  const target=/^#[\w-]+$/.test(id)&&$(id);if(!target)return;
+  if(live())jump(destination(id));else{if(target.matches('.skill'))target.open=true;target.scrollIntoView()}
 }
-function runResult(index){const command=matchingCommands[index];if(!command)return;closeDialog($('#search-dialog'));requestAnimationFrame(()=>command.run())}
-function openSearch(){updateSearch();openDialog($('#search-dialog'));$('#search-input').focus()}
-$('.search-trigger').addEventListener('click',openSearch);
-$('#search-input').addEventListener('input',updateSearch);
-$('#search-dialog').addEventListener('keydown',event=>{if(!matchingCommands.length)return;if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();selectedResult=(selectedResult+(event.key==='ArrowDown'?1:-1)+matchingCommands.length)%matchingCommands.length;$$('.search-result').forEach((b,i)=>b.classList.toggle('selected',i===selectedResult));$$('.search-result')[selectedResult].scrollIntoView({block:'nearest'})}if(event.key==='Enter'&&event.target===$('#search-input')){event.preventDefault();runResult(selectedResult)}});
-document.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();if($('#search-dialog').open)closeDialog($('#search-dialog'));else if(!document.querySelector('dialog[open]'))openSearch()}});
-$('#search-dialog').setAttribute('aria-label','Search portfolio');
+addEventListener('hashchange',openFromHash);
+// The two versions have different heights, so remember the section rather than the pixel.
+function whereabouts(){
+  const all=$$('main>section'),line=scrollY+innerHeight*.35;if(scrollY<innerHeight*.25)return null;
+  const s=all.filter(e=>e.getBoundingClientRect().top+scrollY<=line).pop()||all[0],top=s.getBoundingClientRect().top+scrollY;
+  return {id:`#${s.id}`,part:(scrollY-top)/s.offsetHeight,live:live()};
+}
+function returnTo(spot){
+  if(!spot||!$(spot.id))return;const s=$(spot.id);
+  if(spot.live!==live()&&live()&&/work|expertise|testimonials|contact/.test(spot.id))return jump(destination(spot.id));
+  jump(s.getBoundingClientRect().top+scrollY+Math.max(spot.live===live()?-1:0,spot.live===live()||/about|projects|faq/.test(spot.id)?spot.part:0)*s.offsetHeight);
+}
+function go(target){
+  if(typeof target==='string')target=$(target).getBoundingClientRect().top+scrollY;
+  if(lenis)lenis.scrollTo(target,{duration:Math.min(3.2,1+Math.abs(target-scrollY)/innerHeight*.12),lock:false});else scrollTo({top:target});
+}
+document.addEventListener('click',event=>{
+  const a=event.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href');if(id.length<2||!$(id))return;
+  event.preventDefault();closeMenus();history.replaceState(null,'',id==='#home'?location.pathname:id);
+  const target=$(id);if(!live()){target.scrollIntoView();}
+  else go(destination(id));
+  target.setAttribute('tabindex','-1');target.focus({preventScroll:true});
+});
+const menu=$('#menu-open'),adjust=$('#adjust-open');
+function closeMenus(){html.classList.remove('bar-away');html.classList.remove('menu');menu.setAttribute('aria-expanded','false');$('#adjust').hidden=true;adjust.setAttribute('aria-expanded','false')}
+menu.addEventListener('click',()=>{const open=!html.classList.contains('menu');closeMenus();html.classList.toggle('menu',open);menu.setAttribute('aria-expanded',String(open))});
+adjust.addEventListener('click',()=>{const open=$('#adjust').hidden;closeMenus();$('#adjust').hidden=!open;adjust.setAttribute('aria-expanded',String(open))});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&(html.classList.contains('menu')||!$('#adjust').hidden)){const back=$('#adjust').hidden?menu:adjust;closeMenus();back.focus()}});
+document.addEventListener('pointerdown',event=>{if(!event.target.closest('.bar')&&(html.classList.contains('menu')||!$('#adjust').hidden))closeMenus()});
 
-const menuButton=$('.menu-toggle');
-function closeMenu(){menuButton.setAttribute('aria-expanded','false');menuButton.setAttribute('aria-label','Open menu');$('#mobile-nav').hidden=true}
-menuButton.addEventListener('click',()=>{const open=menuButton.getAttribute('aria-expanded')!=='true';menuButton.setAttribute('aria-expanded',String(open));menuButton.setAttribute('aria-label',open?'Close menu':'Open menu');$('#mobile-nav').hidden=!open});
-$$('#mobile-nav a').forEach(a=>a.addEventListener('click',closeMenu));document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
-window.matchMedia('(min-width:801px)').addEventListener('change',event=>{if(event.matches)closeMenu()});
+/* ---------- Search (local, nothing leaves the page) ---------- */
+const commands=[...projects.map(p=>({title:p.title,detail:p.subtitle,words:[p.description,...p.tags,...p.category].join(' '),run:()=>openProject(p.id)})),
+  ...expertise.map((e,i)=>({title:e.title,detail:e.skills.slice(0,4).join(', '),words:`${e.skills.join(' ')} ${e.partName}`,run:()=>{if(live())go(stepAt(i));else{skills[i].open=true;skills[i].scrollIntoView({block:'center'})}}})),
+  {title:'Write to me',detail:'hi@saikatchowdhury.com',words:'contact email hire project',run:()=>$('.contact [data-contact-open]').click()},{title:'About me',detail:'Wonder Web Studio, Chattogram',words:'about founder team lead cv',run:()=>go('#about')}];
+let matches=[],picked=0;
+function search(){
+  const query=$('#search-input').value.toLowerCase().trim().split(/\s+/);
+  matches=commands.filter(c=>query.every(q=>`${c.title} ${c.detail} ${c.words}`.toLowerCase().includes(q))).slice(0,7);picked=0;
+  $('#search-results').innerHTML=matches.length?matches.map((c,i)=>`<button type="button" data-result="${i}"${i?'':' class="picked"'}><strong>${c.title.replace('&','&amp;')}</strong><span>${c.detail.replace('&','&amp;')}</span></button>`).join(''):'<p>Nothing matches that. Try a tool, such as React or n8n.</p>';
+}
+function run(i){const c=matches[i];if(!c)return;const d=$('#search-dialog');d.addEventListener('close',c.run,{once:true});d.close()}
+const openSearch=()=>{$('#search-input').value='';search();openDialog($('#search-dialog'));$('#search-input').focus()};
+$('#search-open').addEventListener('click',openSearch);$('#search-input').addEventListener('input',search);
+$('#search-results').addEventListener('click',event=>{const b=event.target.closest('[data-result]');if(b)run(Number(b.dataset.result))});
+$('#search-input').addEventListener('keydown',event=>{
+  if(event.key==='Enter'){event.preventDefault();run(picked)}
+  const d={ArrowDown:1,ArrowUp:-1}[event.key];if(!d||!matches.length)return;event.preventDefault();picked=(picked+d+matches.length)%matches.length;$$('[data-result]').forEach((b,i)=>b.classList.toggle('picked',i===picked));
+});
+document.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();if($('#search-dialog').open)$('#search-dialog').close();else if(!$('dialog[open]'))openSearch()}});
 
-let toastTimeout;
-function toast(message){$('#toast').textContent=message;$('#toast').classList.add('visible');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('#toast').classList.remove('visible'),3500)}
-$('#copy-email').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('hi@saikatchowdhury.com');toast('Email copied. Let’s make something great.')}catch{toast('Email: hi@saikatchowdhury.com')}});
+/* ---------- Contact and small things ---------- */
+let toastTimer;function toast(message){const t=$('#toast');t.textContent=message;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),3000)}
+$('#copy-email').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('hi@saikatchowdhury.com');toast('Email address copied')}catch{toast('hi@saikatchowdhury.com')}});
 initContact(openDialog);
-const localTime=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',hour:'2-digit',minute:'2-digit',hour12:false});
-function updateTime(){$$('[data-local-time]').forEach(el=>el.textContent=`${localTime.format(new Date())} BST`)}updateTime();setInterval(updateTime,30000);$('#year').textContent=new Intl.DateTimeFormat('en',{timeZone:'Asia/Dhaka',year:'numeric'}).format(new Date());
+const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',hour:'2-digit',minute:'2-digit'});
+const tell=()=>$$('[data-local-time]').forEach(e=>{e.textContent=clock.format(new Date())});tell();setInterval(tell,20000);
+$('#year').textContent=new Date().getFullYear();
+const frame=initFrames(f=>world?.setTint(f.tint,f.solid));
 
-const glow=$('#cursor-glow'),dot=$('#cursor-dot'),portrait=$('.portrait-wrap'),hero=$('#hero-visual');
-const pointer={x:-1000,y:-1000},smooth={x:-1000,y:-1000};let cursorFrame=0,heroVisible=true;
-function cursorLoop(){cursorFrame=0;if(motionPaused||document.hidden)return;smooth.x+=(pointer.x-smooth.x)*.11;smooth.y+=(pointer.y-smooth.y)*.11;glow.style.transform=`translate(${smooth.x-240}px,${smooth.y-240}px)`;const size=dot.classList.contains('active')?32:8;dot.style.transform=`translate(${smooth.x-size/2}px,${smooth.y-size/2}px)`;if(heroVisible&&pointer.x>0){const rect=hero.getBoundingClientRect();const x=Math.max(-1,Math.min(1,(smooth.x-rect.left-rect.width/2)/rect.width));const y=Math.max(-1,Math.min(1,(smooth.y-rect.top-rect.height/2)/rect.height));portrait.style.transform=`perspective(1000px) rotateY(${-12+x*12}deg) rotateX(${-y*8}deg) rotateZ(${6+x*3}deg)`}if(Math.abs(pointer.x-smooth.x)>.1||Math.abs(pointer.y-smooth.y)>.1)cursorFrame=requestAnimationFrame(cursorLoop)}
-function startCursor(){if(!cursorFrame&&!motionPaused&&window.matchMedia('(pointer:fine)').matches)cursorFrame=requestAnimationFrame(cursorLoop)}
-window.addEventListener('pointermove',event=>{pointer.x=event.clientX;pointer.y=event.clientY;startCursor()},{passive:true});
-document.addEventListener('pointerover',event=>{dot.classList.toggle('active',Boolean(event.target.closest('a,button,summary,input,textarea')));startCursor()});
-$$('.glass').forEach(card=>card.addEventListener('pointermove',event=>{if(motionPaused)return;const rect=card.getBoundingClientRect();card.style.setProperty('--card-x',`${event.clientX-rect.left}px`);card.style.setProperty('--card-y',`${event.clientY-rect.top}px`)}));
-new IntersectionObserver(([entry])=>{heroVisible=entry.isIntersecting},{threshold:0}).observe(hero);
-function applyMotion(){document.body.classList.toggle('motion-off',motionPaused);document.documentElement.style.scrollBehavior=motionPaused?'auto':'';if(motionPaused)document.body.dataset.intro='ready';$('#motion-toggle').setAttribute('aria-pressed',String(motionPaused));$('#motion-toggle').setAttribute('aria-label',motionPaused?'Enable animations':'Pause animations');$('#motion-toggle').innerHTML=motionPaused?'<span>▷</span> MOTION OFF':'<span>Ⅱ</span> MOTION ON';scene?.setPaused(motionPaused);if(motionPaused){if(cursorFrame)cancelAnimationFrame(cursorFrame);cursorFrame=0;portrait.style.transform=''}else startCursor()}
-$('#motion-toggle').addEventListener('click',()=>{motionPaused=!motionPaused;applyMotion()});reducedMotion.addEventListener('change',event=>{motionPaused=event.matches;applyMotion()});applyMotion();
-
-let completed=0,introFinished=false;
-function finishIntro(){
-  if(introFinished)return;introFinished=true;
-  $('#load-progress').textContent='100%';$('.loader-track i').style.width='100%';
-  $('#preloader').classList.add('complete');
-  document.body.dataset.intro=motionPaused?'ready':'entering';
-  setTimeout(()=>{document.body.dataset.intro='ready'},2100);
+/* ---------- The world ---------- */
+const features=$$('.feature'),lensed=$$('[data-lens]'),heroLead=$('.hero-lead'),heroCue=$('.hero-cue');
+const show=(element,o)=>{const v=o<.01?0:o>.99?1:o;if(element._o===v)return;element._o=v;element.style.opacity=v;element.classList.toggle('off',!v)};
+const between=(v,a,b,c,d)=>clamp((v-a)/(b-a))*(1-clamp((v-c)/(d-c)));
+function onFrame(portal,p){
+  const now=portal.p>.66?portal.to:portal.from;if(html.dataset.world!==now){html.dataset.world=now;$('meta[name=theme-color]').content=getComputedStyle(html).getPropertyValue(`--${now}`).trim()}
+  html.classList.toggle('flowing',(p.focus>1&&p.work<-.12)||(p.work>1&&p.expertise<-.12)||(p.words>1&&p.contact<-.3));
+  show(heroLead,1-clamp((p.hero-.04)/.14));show(heroCue,1-clamp(p.hero/.05));
+  features.forEach((f,i)=>{const d=p.work*featured.length-i,o=i===0?1-clamp((d-.8)/.14):between(d,-.02,.16,.8,.94);show(f,p.work<-.06||(i===0&&d<-.3)?0:o*(i===0?clamp((d+.25)/.25):1));f.style.setProperty('--shift',`${(d-.45)*-46}px`)});
+  if(p.expertise>-.1&&p.expertise<1.1)setStep(clamp(Math.floor((p.expertise-.11)/.77*6),0,5));
+  show($('.skills-copy'),between(p.expertise,-.03,.04,.93,.99));
+  const words=p.words,contact=p.contact,rects=(words>-.2&&words<1.2)||contact>-.4?world.lensRects():null;
+  if(rects)for(const e of lensed){
+    const quote=e.tagName==='FIGURE',narrow=innerWidth<820||innerWidth/innerHeight<.9,i=Number(e.dataset.lens);
+    // Turned round, the pair is mirrored: the second lens is on the left.
+    const r=rects[quote?i:1-i];
+    if(!quote&&narrow){show(e,clamp((contact-.2)/.2));if(i===1){e.style.transform='';e.style.width='';continue}}
+    const lens=!quote&&narrow?rects.reduce((a,b)=>Math.abs(a.x-innerWidth/2)<Math.abs(b.x-innerWidth/2)?a:b):r;
+    e.style.width=`${lens.w*.8}px`;e.style.setProperty('--lens',`${lens.w}px`);e.style.transform=`translate(${lens.x}px,${lens.y}px) translate(-50%,-50%)`;
+    show(e,quote?between(words,.06,.13,.9,.97):clamp((contact-.2)/.2));
+  }
+  show($('.words h2'),between(words,.02,.1,.9,.97));show($('.contact footer'),clamp((contact-.3)/.2));
 }
-function progress(){completed++;if(introFinished)return;const amount=Math.round(completed/3*100);$('#load-progress').textContent=`${String(amount).padStart(2,'0')}%`;$('.loader-track i').style.width=`${amount}%`;if(completed>=3)setTimeout(finishIntro,170)}
-const portraitImage=$('.portrait-frame img');if(portraitImage.complete)progress();else{portraitImage.addEventListener('load',progress,{once:true});portraitImage.addEventListener('error',progress,{once:true})}
-document.fonts.ready.then(progress);
-import('./scene.js').then(({createHeroScene})=>{scene=createHeroScene($('#hero-canvas'),hero,motionPaused);scene.setAccent(themeManager.color)}).catch(error=>{console.warn('3D enhancement unavailable; portrait remains visible.',error)}).finally(progress);
-// Fail open if a font or optional visual asset is delayed.
-setTimeout(finishIntro,2300);
-if(import.meta.hot)import.meta.hot.dispose(()=>scene?.dispose());
+// In the still version the bar takes the colour of the section under it.
+function barWorld(){if(live())return;const s=$$('main>section').filter(e=>e.getBoundingClientRect().top<=60).pop();html.dataset.world=s?.dataset.world||'marigold'}
+let lastY=0;addEventListener('scroll',()=>{barWorld();const y=scrollY;if(Math.abs(y-lastY)<6)return;html.classList.toggle('bar-away',y>lastY&&y>200&&!html.classList.contains('menu')&&$('#adjust').hidden);lastY=y},{passive:true});
+let measuring=0;function measure(){cancelAnimationFrame(measuring);measuring=requestAnimationFrame(()=>{lenis?.resize();world?.refresh()})}
+function smooth(on){
+  if(on&&!lenis){lenis=new Lenis({lerp:.09,wheelMultiplier:.9});const loop=t=>{if(!lenis)return;lenis.raf(t);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+  if(!on&&lenis){lenis.destroy();lenis=null}
+}
+const cleared=()=>{[heroLead,heroCue,...features,...lensed,$('.skills-copy'),$('.words h2'),$('.contact footer')].forEach(e=>{e._o=undefined;e.classList.remove('off');e.style.opacity=e.style.transform=e.style.width=''});skills.forEach((s,i)=>{s.open=i===0});step=-1};
+// Hidden words stay readable by keyboard and screen reader; focusing them brings their scene.
+document.addEventListener('focusin',event=>{
+  if(!live()||!event.target.matches(':focus-visible'))return;
+  const box=event.target.closest('.hero-lead,.feature,.skills-copy,[data-lens],.contact footer');if(!box)return;
+  const skill=event.target.closest('.skill');if(box._o>.9&&(!skill||skill.open))return;
+  const b=world.state.score.boxes;
+  const top=box===heroLead?0:skill?stepAt(skills.indexOf(skill)):box.matches('.feature')?b.work.at((features.indexOf(box)+.45)/featured.length):box.closest('.words')?b.testimonials.at(.4):destination('#contact');
+  requestAnimationFrame(()=>jump(top));
+});
+
+/* ---------- 3D version on, still version off ---------- */
+const motion=$('#motion'),calm=matchMedia('(prefers-reduced-motion: reduce)');
+// Scenes are one screen tall. On a very short screen their words would be cut off, so the still version is used.
+const roomy=()=>innerHeight>=(innerWidth>=820&&innerWidth/innerHeight>=.9?560:480);
+const wanted=()=>motion.checked&&!motion.disabled&&roomy();
+let making=null;
+function makeWorld(){
+  return making??=(async()=>{
+    const [{createWorld},{TextureLoader}]=await Promise.all([import('./world/world.js'),import('three')]);
+    const loader=new TextureLoader();
+    const [portrait,worn]=await Promise.all([loader.loadAsync('/assets/portrait/portrait-bare.webp'),loader.loadAsync('/assets/portrait/portrait-cut.webp'),document.fonts.load('900 100px "Anybody Variable"'),document.fonts.load('700 100px "Anybody Variable"')]);
+    const made=createWorld({canvas:$('#world'),portrait,worn,featured,onPortal:onFrame,
+      onLost(){motion.disabled=true;leave()},onRestored(){motion.disabled=false;sync()}});
+    made.setTint(frame.current.tint,frame.current.solid);await made.warm();
+    made.setTint(frame.current.tint,frame.current.solid);new ResizeObserver(measure).observe($('#main'));
+    if(import.meta.env.DEV)window.__world=made;
+    return made;
+  })().catch(error=>{making=null;throw error});
+}
+async function sync(){
+  if(!wanted()){if(live())leave();return}
+  if(live())return;
+  try{
+    const made=await makeWorld();if(live()||!wanted())return;
+    const spot=whereabouts();world=made;html.classList.add('live');world.layout();
+    smooth(true);lenis.resize();if($('dialog[open]'))lenis.stop();returnTo(spot);world.refresh();world.setStopped(false);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>html.classList.add('ready')));
+  }catch(error){console.warn('Showing the still version of the page.',error);motion.checked=false;if(live())leave()}
+}
+function leave(){
+  const spot=whereabouts();world?.setStopped(true);smooth(false);html.classList.remove('live','ready','flowing','bar-away','can-grab');delete html.dataset.world;cleared();returnTo(spot);barWorld();
+}
+motion.checked=!calm.matches;
+motion.addEventListener('change',()=>{if(motion.checked&&!roomy())toast('The 3D version needs a taller window');sync()});
+calm.addEventListener('change',event=>{motion.checked=!event.matches;sync()});
+let width=innerWidth;addEventListener('resize',()=>{
+  // Phone toolbars and keyboards change only the height; ignore those.
+  if(innerWidth===width&&matchMedia('(pointer:coarse)').matches)return;width=innerWidth;
+  if(live()!==wanted())sync();else if(live()){world.layout();lenis?.resize()}
+});
+
+/* ---------- Arriving ---------- */
+history.scrollRestoration='manual';
+addEventListener('pagehide',()=>{try{sessionStorage.setItem('saikat-place',JSON.stringify(whereabouts()))}catch{}});
+let saved=null;try{if(performance.getEntriesByType('navigation')[0]?.type!=='navigate')saved=JSON.parse(sessionStorage.getItem('saikat-place'))}catch{}
+if(saved)returnTo(saved);else openFromHash();
+let moved=false;for(const type of ['wheel','touchmove','keydown','pointerdown'])addEventListener(type,()=>{moved=true},{once:true,passive:true});
+sync().then(()=>{if(!live()||moved)return;if(saved)returnTo(saved);else if(location.hash&&!location.hash.startsWith('#project-'))openFromHash()});

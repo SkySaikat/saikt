@@ -72,8 +72,8 @@ export function generateSeo(){
   html=replaceBlock(html,'seo',metadata());
   html=replaceBlock(html,'projects',projects.map((p,i)=>renderProjectCard(p,i,projects)).join('\n'));
   html=replaceBlock(html,'expertise',renderExpertise(expertise));
-  html=replaceBlock(html,'faq',faqs.map((f,i)=>`<details class="faq-item" ${i===0?'open':''}><summary>${escape(f.question)}<span aria-hidden="true">+</span></summary><p>${escape(f.answer)}</p></details>`).join('\n'));
-  html=html.replace(/(data-filter="all"[^>]*>All work <span>)\d+/,`$1${projects.length}`).replace(/(id="work-count"[^>]*>)SHOWING \d+ OF \d+/,`$1SHOWING ${projects.length} OF ${projects.length}`);
+  html=replaceBlock(html,'faq',faqs.map((f,i)=>`<details class="faq-item" ${i===0?'open':''}><summary>${escape(f.question)}</summary><p>${escape(f.answer)}</p></details>`).join('\n'));
+  html=html.replace(/(id="work-count"[^>]*>)\d+ projects/,`$1${projects.length} projects`);
   writeIfChanged(entry,html);
   // A one-page portfolio has one canonical sitemap URL; sections are not pages.
   writeIfChanged(resolve(root,'public/sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${escape(site.url)}</loc></url>\n</urlset>\n`);

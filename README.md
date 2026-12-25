@@ -22,15 +22,14 @@ The production build is written to `dist/`. Production preview uses http://127.0
 
 - `src/data.js`: project entries, project details, categories, expertise, and searchable skills.
 - `index.html`: hero, about, original testimonials, contact, and navigation.
-- `src/style.css` and `src/enhancements.css`: base design, theme-aware colors, entrance animation, and contact layout.
-- `src/readability.css`: readable body and label sizes, text contrast, and responsive wrapping for controls and captions.
-- `src/themes.js`: eight accent colors and local preference persistence.
+- `src/site.css`: the whole design, still version first and `.live` rules after.
+- `src/frames.js`: frame colours and local preference persistence.
 - `src/contact.js`: popup form, validation feedback, and delivery states.
 - `server.js` and `server/app.js`: production Express server for Hostinger, serving the built site and JSON API.
 - `server/contact.js` and `vite.config.js`: shared SMTP handler for production, development, and preview.
 - `src/contact-api.js`: defensive response parsing and useful delivery errors.
-- `src/additional-projects.js`, `src/faq-data.js`, and `src/content.css`: additional sourced projects, client answers, and their presentation.
-- `src/scene.js`: optional Three.js scene, with visibility and reduced-motion controls.
+- `src/additional-projects.js` and `src/faq-data.js`: additional sourced projects and client answers.
+- `src/world/`: the 3D glasses, choreography, shaders and renderer.
 - `src/main.js`: filters, command palette, dialogs, live local time, and contact actions.
 - `src/seo-data.js`: public identity, canonical domain, search title, and description.
 - `src/project-renderer.js`: shared project and expertise markup for static HTML and interactive rendering.
@@ -42,16 +41,13 @@ Add another object to `projects` in `src/data.js` to add a project. Project coun
 
 ## Behavior
 
-- Cmd/Ctrl+K opens local portfolio search. Arrow keys select; Enter opens; Escape closes.
-- Projects have working category filters, an expandable archive, and detail dialogs.
-- Native dialog focus containment and focus restoration support keyboard use.
-- The motion control pauses the WebGL scene, cursor motion, and CSS animations. Operating-system reduced-motion preferences are respected.
-- The WebGL scene stops rendering outside the viewport and when the tab is hidden. If WebGL is unavailable, the portrait and CSS decoration remain.
-- The contact popup offers direct email plus an SMTP-backed form. A successful form submission is reported only after SMTP accepts the message for `hi@saikatchowdhury.com`.
-- Visitor email goes in Reply-To, while the authenticated mailbox is the sender. Form input is validated on the server. The endpoint includes same-origin checks, a honeypot, a body-size limit, and an in-memory per-address rate limit.
-- Golden amber is the default accent for new visitors. A visitor’s chosen color is remembered locally and updates interface colors, diagrams, and Three.js materials.
-- The preloader lifts into a staggered entrance. Reduced-motion visitors see the content immediately.
-- Fonts and images are served locally. SMTP credentials stay on the server and are never included in the browser bundle.
+- The design story, rules and choreography are documented in [DESIGN.md](DESIGN.md).
+- One pair of 3D glasses (three.js) travels through the page. Scroll positions are defined in `src/world/score.js`.
+- The page is complete without WebGL, JavaScript or motion. Reduced-motion visitors and very short screens get the still version; anyone can switch with Adjust > 3D and motion.
+- Cmd/Ctrl+K opens local search. Projects have filters, deep links (`#project-id`) and detail dialogs. In the index, hovering a row shows its image inside the lenses.
+- The frame colour chosen in Adjust is remembered on the device.
+- The contact dialog offers direct email plus an SMTP-backed form. Success is reported only after SMTP accepts the message. Input is validated on the server, with same-origin checks, a honeypot, a body-size limit and a per-address rate limit.
+- Project illustrations in `public/assets/art` are 3D renders. To regenerate them run `npm run dev` and open `/tools/art.html`.
 
 ## Next content
 

@@ -1,19 +1,26 @@
 const escapeHtml=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-function networkArt(project,idPrefix=''){
-  const color='currentColor';
-  return `<div class="network-art ${project.theme==='callrail'?'callrail-art':''}" aria-label="${escapeHtml(project.title)} architecture illustration"><svg viewBox="0 0 500 300" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="line-${idPrefix}${project.id}"><stop stop-color="${color}" stop-opacity=".1"/><stop offset=".5" stop-color="${color}" stop-opacity=".8"/><stop offset="1" stop-color="${color}" stop-opacity=".2"/></linearGradient></defs><path d="M100 90 H175 Q190 90 190 120 V150 H250 M400 90 H325 Q310 90 310 120 V150 H250 M100 235 H170 Q190 235 190 205 V150 H250 M400 235 H330 Q310 235 310 205 V150 H250" fill="none" stroke="url(#line-${idPrefix}${project.id})" stroke-width="1.2"/><circle cx="190" cy="150" r="3" fill="${color}"/><circle cx="310" cy="150" r="3" fill="${color}"/></svg><div class="network-node core"><b>⌘</b><span>MCP SERVER</span></div>${project.nodes.map((label,i)=>`<div class="network-node node-${'abcd'[i]}"><b>${project.glyphs[i]}</b><span>${label}</span></div>`).join('')}<span class="network-bottom">SYSTEM ARCHITECTURE / CONCEPT VIEW</span></div>`;
+const list=items=>`<ul>${items.map(t=>`<li>${escapeHtml(t)}</li>`).join('')}</ul>`;
+const external=(url,label,className='button')=>`<a class="${className}" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+const links=p=>`${p.url?external(p.url,'Visit the website'):''}${p.repo?external(p.repo,'View the source',p.url?'button quiet':'button'):''}`;
+
+export function projectImage(p,lazy=true){
+  const alt=p.illustration?`Illustration for ${p.title}`:p.imageAlt||`${p.title} website preview`;
+  return `<img src="${p.image}" alt="${escapeHtml(alt)}" width="1500" height="1000"${lazy?' loading="lazy"':''}>`;
 }
 
-export function renderProjectCard(project,index,allProjects) {
-  const p=project;
-  return `<article id="project-${p.id}" class="project-card" style="animation-delay:${Math.min(index,5)*35}ms"><button class="project-card-button" data-project="${p.id}" aria-label="View ${escapeHtml(p.title)} project details"><div class="project-image ${p.imageClass||''}">${projectVisual(p)}<span class="project-type">${escapeHtml(p.label)}</span><span class="project-open" aria-hidden="true">↗</span></div><div class="project-heading"><h3>${escapeHtml(p.title)}</h3><span class="card-index">${String(allProjects.indexOf(p)+1).padStart(2,'0')} / ${String(allProjects.length).padStart(2,'0')}</span></div><p class="project-subtitle">${escapeHtml(p.subtitle)}</p><div class="project-tags">${p.tags.map(t=>`<span>${escapeHtml(t)}</span>`).join('')}</div></button><details class="project-notes"><summary data-project-notes="${p.id}">Project details <span aria-hidden="true">↗</span></summary><p>${escapeHtml(p.description)}</p><ul>${p.features.map(t=>`<li>${escapeHtml(t)}</li>`).join('')}</ul><h4>The building blocks</h4><ul>${p.architecture.map(t=>`<li>${escapeHtml(t)}</li>`).join('')}</ul>${p.url?`<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">Visit the project website ↗</a>`:''}${p.repo?`<a href="${escapeHtml(p.repo)}" target="_blank" rel="noopener noreferrer">View source on GitHub ↗</a>`:''}</details></article>`;
+// Every project and its notes are in the static HTML; the dialog shows the same content.
+export function renderProjectCard(p){
+  return `<article id="project-${p.id}" class="row" data-id="${p.id}"><div class="row-open">${projectImage(p)}<h3><button type="button" data-project="${p.id}">${escapeHtml(p.title)}</button></h3><span class="row-about">${escapeHtml(p.subtitle)}</span></div><details class="notes"><summary>Project notes</summary><p>${escapeHtml(p.description)}</p>${list(p.features)}<h4>How it is built</h4>${list(p.architecture)}${links(p)}</details></article>`;
 }
 
-export function renderExpertise(items) {
-  return items.map((item,i)=>`<details id="expertise-${i+1}" class="expertise-row" ${i===0?'open':''}><summary><span class="expertise-number">0${i+1}</span><h3>${escapeHtml(item.title)}</h3><span class="expand-icon" aria-hidden="true">+</span></summary><div class="expertise-content"><p>${escapeHtml(item.description)}</p><div class="skill-chips">${item.skills.map(s=>`<span>${escapeHtml(s)}</span>`).join('')}</div></div></details>`).join('');
+export function renderFeatured(p,index){
+  return `<article class="feature" data-index="${index}"><div class="feature-copy"><h3>${escapeHtml(p.title)}</h3><p>${escapeHtml(p.subtitle)}</p><p class="tools">${p.tags.map(escapeHtml).join(', ')}</p><button type="button" class="button" data-project="${p.id}">Open project</button></div><button type="button" class="feature-pane" data-project="${p.id}" tabindex="-1" aria-hidden="true">${projectImage(p)}</button></article>`;
 }
-export function projectVisual(project,idPrefix=''){
-  if(project.type==='network')return networkArt(project,idPrefix);
-  if(project.type==='plugin')return `<div class="plugin-art"><span class="plugin-symbol">${project.symbol}</span><strong>${project.artTitle}</strong><div class="plugin-flow">${project.flow.map((s,i)=>`${i?'<i>→</i>':''}<span>${s}</span>`).join('')}</div><span class="concept-caption">WORKFLOW / CONCEPT VIEW</span></div>`;
-  return `<img src="${project.image}" alt="${escapeHtml(project.imageAlt||`${project.title} website preview`)}" loading="lazy" width="720" height="440"><span class="image-overlay"></span>`;
+
+export function renderProjectDetail(p){
+  return `${projectImage(p,false)}<div class="detail-copy"><h2 id="project-dialog-title">${escapeHtml(p.title)}</h2><p class="big">${escapeHtml(p.description)}</p><div class="detail-columns"><div><h3>What it does</h3>${list(p.features)}</div><div><h3>How it is built</h3>${list(p.architecture)}<p class="tools">${p.tags.map(escapeHtml).join(', ')}</p></div></div><div class="actions">${links(p)||`<a class="button" href="mailto:hi@saikatchowdhury.com?subject=${encodeURIComponent(`Tell me about ${p.title}`)}">Ask me about this project</a>`}</div></div>`;
+}
+
+export function renderExpertise(items){
+  return items.map((item,i)=>`<details id="expertise-${i+1}" class="skill" data-part="${item.part}" ${i===0?'open':''}><summary><h3>${escapeHtml(item.title).replace('e-commerce','<span class="together">e-commerce</span>')}</h3></summary><div class="skill-body"><p class="part"><strong>${escapeHtml(item.partName)}.</strong> ${escapeHtml(item.partNote)}</p><p>${escapeHtml(item.description)}</p><p class="tools">${item.skills.map(escapeHtml).join(', ')}</p></div></details>`).join('');
 }

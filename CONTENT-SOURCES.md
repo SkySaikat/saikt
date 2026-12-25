@@ -50,3 +50,7 @@ Source: https://saikat-six.vercel.app/ and all nine linked `/work/` case studies
 All eight additional client websites were already represented. There are now 20 entries: 12 retained original projects plus 8 additions. Sparse source descriptions for Zplaza and The Daily Grind remain concise rather than adding unverified features.
 
 Two screenshots were copied from the published `/img/cases/` files: `ai-campus-navigator.jpg` and `pet-cy.jpg`. Diagrams for projects without screenshots are labeled concept views. Testimonials remain unchanged. The GitHub identity link comes from the second portfolio's public contact section.
+
+## Redesign - 26 December 2026
+
+The portrait with glasses (`portrait-cut.webp`), the same portrait without them (`portrait-bare.webp`) and the About photo were supplied by the owner. The nine images in `public/assets/art` are illustrations rendered with `tools/art.html`, not screenshots of the products. Testimonials and project facts are unchanged. Accent themes were replaced by frame colours.

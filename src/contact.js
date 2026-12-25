@@ -15,17 +15,17 @@ export function initContact(openDialog){
     catch{availability.hidden=false}
   }
   function open(){openDialog(dialog);checkAvailability()}
-  document.querySelectorAll('[data-contact-open]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();document.querySelector('#mobile-nav').hidden=true;const menu=document.querySelector('.menu-toggle');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open menu');open()}));
+  document.querySelectorAll('[data-contact-open]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();open()}));
   form.addEventListener('input',()=>{if(!pending)showFeedback('')});
   form.addEventListener('submit',async event=>{
     event.preventDefault();if(pending||!form.reportValidity())return;
-    pending=true;submit.disabled=true;form.setAttribute('aria-busy','true');submit.innerHTML='Sending your message <span class="sending-spinner" aria-hidden="true"></span>';showFeedback('');
+    pending=true;submit.disabled=true;form.setAttribute('aria-busy','true');submit.innerHTML='Sending your message';showFeedback('');
     try{
       const values=Object.fromEntries(new FormData(form));
       await submitInquiry(values);
       form.hidden=true;availability.hidden=true;success.hidden=false;success.focus();form.reset();
     }catch(error){showFeedback(error.name==='TimeoutError'?'Delivery is taking longer than expected. Please wait before trying again, or email me directly.':error.message||'Something went wrong. Your message is still here. Please try again.',true)}
-    finally{pending=false;submit.disabled=false;form.removeAttribute('aria-busy');submit.innerHTML='Send message <span>↗</span>'}
+    finally{pending=false;submit.disabled=false;form.removeAttribute('aria-busy');submit.innerHTML='Send message'}
   });
   document.querySelector('#contact-another').addEventListener('click',()=>{success.hidden=true;form.hidden=false;showFeedback('');form.elements.name.focus()});
   return {open};
