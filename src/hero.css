@@ -1,0 +1,35 @@
+/* The opening: one statement, and the two ways on as a pair of lenses (filled and open, like the logo). */
+.hero-lead{--say:clamp(1.5rem,min(2.75vw,4.7vh),3.4rem);--lens-h:clamp(66px,min(7.6vw,12.5vh),124px);max-width:none}
+.hero-say{max-width:17.2em;font-family:var(--display);font-stretch:112%;font-weight:800;font-size:var(--say);line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
+.hero-role{margin-top:.85em;font-size:clamp(1rem,.9rem + .35vw,1.3rem);font-weight:550}
+.specs{--rim:clamp(5px,.5vw,8px);--gap:calc(var(--lens-h)*.24);position:relative;display:inline-flex;gap:var(--gap);margin-top:clamp(14px,2.6vh,30px);transition:rotate .7s var(--ease)}
+.spec{position:relative;display:grid;place-items:center;overflow:hidden;width:calc(var(--lens-h)*1.52);height:var(--lens-h);padding:0 .7em .1em;box-shadow:inset 0 0 0 var(--rim) var(--fg),inset 0 calc(var(--rim)*1.5) 0 var(--fg);border-radius:21% 19% 34% 42%/27% 25% 52% 60%;text-align:center;text-decoration:none;font-family:var(--display);font-stretch:104%;font-weight:780;font-size:calc(var(--lens-h)*.19);line-height:1.08;letter-spacing:-.02em;color:var(--fg);transition:color .35s,scale .5s var(--ease)}
+.spec+.spec{border-radius:19% 21% 42% 34%/25% 27% 60% 52%}
+.spec span{position:relative;max-width:6.4em}
+/* The liquid in the lens: rises to fill, sinks to empty */
+.spec::before{content:'';position:absolute;inset:-14% -40% -20%;border-radius:46% 54% 0 0/14% 10% 0 0;background:var(--fg);translate:0 112%;transition:translate .65s var(--ease),border-radius .65s var(--ease)}
+.spec-full{color:var(--bg)}.spec-full::before{translate:0 0;border-radius:0}
+.spec:active{scale:.96}
+/* Bridge */
+.specs::before{content:'';position:absolute;left:50%;top:19%;width:calc(var(--gap) + var(--rim)*1.6);height:calc(var(--lens-h)*.24);translate:-50% 0;border:solid var(--fg);border-width:calc(var(--rim)*1.35) 0 0;border-radius:50%/100% 100% 0 0}
+@media (hover:hover){
+  .spec:hover{color:var(--bg)}.spec:hover::before{translate:0 0}
+  .spec-full:hover{color:var(--fg)}.spec-full:hover::before{translate:0 112%;border-radius:46% 54% 0 0/14% 10% 0 0}
+  .specs:has(.spec-full:hover){rotate:-2.5deg}.specs:has(.spec+.spec:hover){rotate:2.5deg}
+}
+/* As the page opens, the statement comes into focus and the first lens fills. */
+.hero-say{transition:filter 1s cubic-bezier(.3,0,.1,1),opacity .5s}.loading .hero-say{filter:blur(14px);opacity:.25}
+.loading .spec-full::before{translate:0 112%}.loading .spec-full{color:var(--fg)}
+.spec-full::before{transition-duration:.9s}
+.switching :is(.spec,.spec::before){transition:none!important}
+.live .hero-lead{top:13.5vh;width:min(48vw,50em)}
+html:not(.live) .hero-lead{max-width:min(50em,46vw)}
+
+@media (max-width:820px),(max-aspect-ratio:9/10){
+  .hero-lead{--say:clamp(1.16rem,min(5.5vw,3.5svh),2.3rem);--lens-h:clamp(58px,min(20vw,10.6svh),124px)}
+  .hero-say{max-width:none;line-height:1.08}.hero-role{margin-top:.45em;font-size:clamp(.84rem,3.7vw,1.3rem);line-height:1.3}
+  .specs{margin-top:clamp(9px,1.6svh,20px)}
+  html:not(.live) .hero-lead{max-width:none}
+}
+@media (max-width:820px),(max-aspect-ratio:9/10){.live .hero-lead{top:auto;width:auto;padding-top:14px}}
+@media (max-width:374px){.bar{gap:11px}}

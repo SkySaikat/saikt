@@ -6,6 +6,14 @@
 .skill[data-card=signal]{--card-bg:var(--signal);--card-fg:var(--ink)}
 .skill[data-card=paper]{--card-bg:var(--paper);--card-fg:var(--ink)}
 .skill[data-card=ink]{--card-bg:var(--ink);--card-fg:var(--paper)}
+/* At night the same six colours, as if lit by the lenses. */
+[data-theme=dark] .skill{--card-fg:var(--paper)}
+[data-theme=dark] .skill[data-card=dusk]{--card-bg:#5230a0}
+[data-theme=dark] .skill[data-card=ice]{--card-bg:#11587c}
+[data-theme=dark] .skill[data-card=river]{--card-bg:#0a6155}
+[data-theme=dark] .skill[data-card=signal]{--card-bg:#b3281a}
+[data-theme=dark] .skill[data-card=paper]{--card-bg:#7d4a00}
+[data-theme=dark] .skill[data-card=ink]{--card-bg:#12081f}
 .skill:focus{outline:none}.skill:focus-visible{outline:3px solid var(--card-fg);outline-offset:-9px;border-radius:clamp(26px,2.6vw,42px)}
 .skill p{max-width:36em}
 .skill-count{margin-right:.9em;font-variant-numeric:tabular-nums}

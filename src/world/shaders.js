@@ -7,7 +7,7 @@ vec2 lensCentre(vec2 ndc){return lensNorm(0,ndc)<lensNorm(1,ndc)?uLensC[0]:uLens
 
 export const backdrop = {
   vertexShader:`varying vec2 vNdc;void main(){vNdc=position.xy;gl_Position=vec4(position.xy,.9999,1.);}`,
-  fragmentShader:`varying vec2 vNdc;uniform vec3 uFrom,uTo;uniform float uP,uAspect,uShadow,uTime;${lensGLSL}
+  fragmentShader:`varying vec2 vNdc;uniform vec3 uFrom,uTo,uLamp;uniform float uNight,uP,uAspect,uShadow,uTime;${lensGLSL}
   float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
   void main(){
     float field=lensField(vNdc);
@@ -20,7 +20,9 @@ export const backdrop = {
     float s=lensField(vNdc+vec2(-.035,.075*uAspect*.6));
     float ring=smoothstep(1.34,1.06,s)*smoothstep(.80,.98,s);float caustic=smoothstep(.95,.2,s);
     c*=1.-ring*.2*uShadow;c+=c*caustic*.12*uShadow;
-    c+=(hash(gl_FragCoord.xy+fract(uTime))-.5)*.012;
+    // At night the glasses are the lamp: their light pools on the world behind them.
+    if(uNight>0.){float far=field*.42;c+=uLamp*uNight*(.5/(1.+far*far*1.9)/(1.+far*far*.5))*(1.-smoothstep(.75,1.,inside)*step(uP,.999)*.6);}
+    c+=(hash(gl_FragCoord.xy+fract(uTime))-.5)*mix(.012,.003,uNight);
     gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
   }`

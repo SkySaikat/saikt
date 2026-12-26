@@ -2,9 +2,12 @@ import '@fontsource-variable/anybody/standard.css';
 import '@fontsource-variable/instrument-sans/wght.css';
 import './site.css';
 import './skills.css';
+import './theme.css';
+import './hero.css';
 import Lenis from 'lenis';
 import {projects,expertise} from './data.js';
 import {initFrames} from './frames.js';
+import {initTheme} from './theme.js';
 import {initLoader} from './loader.js';
 import {initContact} from './contact.js';
 import {renderFeatured,renderProjectDetail} from './project-renderer.js';
@@ -50,7 +53,9 @@ $('.rows').addEventListener('pointerleave',()=>world?.preview(null));$('.rows').
 const skills=$$('.skill'),skillsBox=$('.skills');let step=-1;
 // Where a card has just come to rest and nothing covers it yet.
 const stepAt=i=>world.state.score.cards[i]+2;
-function setStep(i){if(i===step)return;step=i;const {part=null,tint}=skills[i]?.dataset||{};world?.highlight(part,tint)}
+function setStep(i){if(i===step)return;step=i;const {part=null,tint}=skills[i]?.dataset||{};world?.highlight(part,theme.dark&&NIGHT_TINT[part]||tint)}
+// Two cards change colour at night, so their parts change with them.
+const NIGHT_TINT={front:'#5cc3f2',temples:'#ffb21a'};
 // With enlarged text a card could run off the screen, where it cannot be scrolled to. Then the pile starts higher.
 function fitCards(){
   skillsBox.style.removeProperty('--over');if(!live())return;
@@ -106,10 +111,13 @@ adjust.addEventListener('click',()=>{const open=$('#adjust').hidden;closeMenus()
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&(html.classList.contains('menu')||!$('#adjust').hidden)){const back=$('#adjust').hidden?menu:adjust;closeMenus();back.focus()}});
 document.addEventListener('pointerdown',event=>{if(!event.target.closest('.bar')&&(html.classList.contains('menu')||!$('#adjust').hidden))closeMenus()});
 
+/* ---------- Day and night ---------- */
+const theme=initTheme($('#theme'),()=>{world?.setTheme(theme.name);toolbar();const i=step;step=-1;if(live())setStep(i)});
+
 /* ---------- Search (local, nothing leaves the page) ---------- */
 const commands=[...projects.map(p=>({title:p.title,detail:p.subtitle,words:[p.description,...p.tags,...p.category].join(' '),run:()=>openProject(p.id)})),
   ...expertise.map((e,i)=>({title:e.title,detail:e.skills.slice(0,4).join(', '),words:`${e.skills.join(' ')} ${e.partName}`,run:()=>{if(live())go(stepAt(i));else skills[i].scrollIntoView({block:'center'})}})),
-  {title:'Write to me',detail:'hi@saikatchowdhury.com',words:'contact email hire project',run:()=>$('.contact [data-contact-open]').click()},{title:'About me',detail:'Wonder Web Studio, Chattogram',words:'about founder team lead cv',run:()=>go('#about')}];
+  {title:'Dark mode or light mode',detail:'Switch the colours of the site',words:'theme night day colour color lamp',run:()=>theme.toggle()},{title:'Write to me',detail:'hi@saikatchowdhury.com',words:'contact email hire project',run:()=>$('.contact [data-contact-open]').click()},{title:'About me',detail:'Wonder Web Studio, Chattogram',words:'about founder team lead cv',run:()=>go('#about')}];
 let matches=[],picked=0;
 function search(){
   const query=$('#search-input').value.toLowerCase().trim().split(/\s+/);
@@ -131,7 +139,7 @@ let toastTimer;function toast(message){const t=$('#toast');t.textContent=message
 $('#copy-email').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('hi@saikatchowdhury.com');toast('Email address copied')}catch{toast('hi@saikatchowdhury.com')}});
 initContact(openDialog);
 const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',hour:'2-digit',minute:'2-digit'});
-const tell=()=>$$('[data-local-time]').forEach(e=>{e.textContent=clock.format(new Date())});tell();setInterval(tell,20000);
+const tell=()=>$$('[data-local-time]').forEach(e=>{e.textContent=clock.format(new Date())});tell();setInterval(tell,20000);toolbar();
 $('#year').textContent=new Date().getFullYear();
 const frame=initFrames(f=>world?.setTint(f.tint,f.solid));
 
@@ -139,8 +147,9 @@ const frame=initFrames(f=>world?.setTint(f.tint,f.solid));
 const features=$$('.feature'),lensed=$$('[data-lens]'),heroLead=$('.hero-lead'),heroCue=$('.hero-cue');
 const show=(element,o)=>{const v=o<.01?0:o>.99?1:o;if(element._o===v)return;element._o=v;element.style.opacity=v;element.classList.toggle('off',!v)};
 const between=(v,a,b,c,d)=>clamp((v-a)/(b-a))*(1-clamp((v-c)/(d-c)));
+function toolbar(){$('meta[name=theme-color]').content=getComputedStyle(html).getPropertyValue(`--${html.dataset.world||'marigold'}`).trim()}
 function onFrame(portal,p){
-  const now=portal.p>.66?portal.to:portal.from;if(html.dataset.world!==now){html.dataset.world=now;$('meta[name=theme-color]').content=getComputedStyle(html).getPropertyValue(`--${now}`).trim()}
+  const now=portal.p>.66?portal.to:portal.from;if(html.dataset.world!==now){html.dataset.world=now;toolbar()}
   html.classList.toggle('flowing',(p.focus>1&&p.work<-.12)||(p.work>1&&p.expertise<-.12)||(p.expertise>1&&p.words<-.12)||(p.words>1&&p.contact<-.3));
   show(heroLead,1-clamp((p.hero-.04)/.14));show(heroCue,1-clamp(p.hero/.05));
   features.forEach((f,i)=>{const d=p.work*featured.length-i,o=i===0?1-clamp((d-.86)/.05):between(d,.02,.07,.86,.91);show(f,p.work<-.06||(i===0&&d<-.3)?0:o*(i===0?clamp((d+.1)/.08):1));f.style.setProperty('--shift',`${(d-.45)*-46}px`)});
@@ -194,7 +203,7 @@ function makeWorld(){
     const [portrait,worn]=await Promise.all([part(loader.loadAsync('/assets/portrait/portrait-bare.webp')),part(loader.loadAsync('/assets/portrait/portrait-cut.webp')),part(document.fonts.load('900 100px "Anybody Variable"')),part(document.fonts.load('700 100px "Anybody Variable"'))]);
     const made=createWorld({canvas:$('#world'),portrait,worn,featured,onPortal:onFrame,
       onLost(){motion.disabled=true;leave()},onRestored(){motion.disabled=false;sync()}});
-    made.setTint(frame.current.tint,frame.current.solid);loading.mark(.8);await made.warm();loading.mark(.95);
+    made.setTint(frame.current.tint,frame.current.solid);made.setTheme(theme.name);loading.mark(.8);await made.warm();loading.mark(.95);
     made.setTint(frame.current.tint,frame.current.solid);new ResizeObserver(measure).observe($('#main'));
     if(import.meta.env.DEV)window.__world=made;
     return made;

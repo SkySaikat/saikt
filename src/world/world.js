@@ -4,7 +4,11 @@ import {createGlasses, studioEnvironment, LENS} from './glasses.js';
 import {backdrop, focusShader, projectShader} from './shaders.js';
 import {buildScore, sample} from './score.js';
 
-export const WORLDS = {marigold:'#ffb21a', ice:'#cfe7ed', river:'#0b4a43', dusk:'#2a1745'};
+// By day the worlds are bright grounds with dark type. At night each world's day colour moves into its type.
+export const THEMES = {
+  light:{marigold:'#ffb21a', ice:'#cfe7ed', river:'#0b4a43', dusk:'#2a1745', name:'#1c1030', over:'#ffb21a', manifesto:'#1c1030', lamps:{}, night:0},
+  dark:{marigold:'#3a0f26', ice:'#0c2a42', river:'#04231f', dusk:'#150a2c', name:'#ffb21a', over:'#fff1d6', manifesto:'#cfe7ed', lamps:{dusk:'#8f63ff'}, night:1}
+};
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = t => t * t * (3 - 2 * t), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 // How the real glasses sit in the portrait, in photo pixels and radians (found by matching the render to the photo).
@@ -15,7 +19,7 @@ export function createWorld({canvas, portrait, worn, featured, onPortal, onLost,
   const renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'});
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   const coarse = matchMedia('(pointer:coarse)').matches;
-  let pixelRatio = Math.min(devicePixelRatio, coarse ? 1.5 : 1.75);
+  let pixelRatio = Math.min(devicePixelRatio, coarse ? 1.75 : 2);
   renderer.transmissionResolutionScale = coarse ? .5 : .75;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, .1, 90); camera.position.z = 10;
   scene.environment = studioEnvironment(renderer);
@@ -27,7 +31,7 @@ export function createWorld({canvas, portrait, worn, featured, onPortal, onLost,
   const loader = new THREE.TextureLoader(), textures = new Map();
   const texture = url => { if (!textures.has(url)) textures.set(url, loader.loadAsync(url).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }).catch(error => { textures.delete(url); throw error; })); return textures.get(url); };
 
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({...backdrop, depthWrite:false, depthTest:false, uniforms:{...lens, uFrom:{value:new THREE.Color()}, uTo:{value:new THREE.Color()}, uP:{value:0}, uAspect:{value:1}, uShadow:{value:1}, uTime:{value:0}}}));
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({...backdrop, depthWrite:false, depthTest:false, uniforms:{...lens, uFrom:{value:new THREE.Color()}, uTo:{value:new THREE.Color()}, uLamp:{value:new THREE.Color()}, uNight:{value:0}, uP:{value:0}, uAspect:{value:1}, uShadow:{value:1}, uTime:{value:0}}}));
   back.frustumCulled = false; back.renderOrder = -10; scene.add(back);
 
   const none = new THREE.DataTexture(new Uint8Array([0,0,0,0]), 1, 1); none.needsUpdate = true;
@@ -38,7 +42,7 @@ export function createWorld({canvas, portrait, worn, featured, onPortal, onLost,
   const quad = new THREE.PlaneGeometry(1, 1);
   const first = focusMesh(quad, 1), last = focusMesh(quad, 1), manifesto = focusMesh(quad, 1);
   // Where the name passes behind him it is drawn again in marigold, cut to the portrait's own edge.
-  const behind = {uBehind:{value:1}, uBust:{value:portrait}, uBustInverse:{value:new THREE.Matrix4()}, uBustBlur:{value:0}, uColor:{value:new THREE.Color(WORLDS.marigold)}};
+  const behind = {uBehind:{value:1}, uBust:{value:portrait}, uBustInverse:{value:new THREE.Matrix4()}, uBustBlur:{value:0}, uColor:{value:new THREE.Color()}};
   for (const m of [first, last]) { const over = new THREE.Mesh(quad, m.material.clone()); over.material.uniforms = {...m.material.uniforms, ...behind}; over.material.depthTest = false; over.renderOrder = 3; m.add(over); }
   const bust = new THREE.Group(); scene.add(bust);
   const face = focusMesh(quad, 2); bust.add(face);
@@ -90,6 +94,14 @@ export function createWorld({canvas, portrait, worn, featured, onPortal, onLost,
   const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e1 = new THREE.Euler(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3();
   const hero = {size:1, x:0, y:0, ground:0}, lead = document.querySelector('.hero-lead'), bar = document.querySelector('.bar');
 
+  let worlds = THEMES.light; const LAMP = '#ff9a2e', nextLamp = new THREE.Color();
+  function setTheme(name) {
+    worlds = THEMES[name] || THEMES.light;
+    for (const m of [first, last]) m.material.uniforms.uColor.value.set(worlds.name);
+    behind.uColor.value.set(worlds.over); manifesto.material.uniforms.uColor.value.set(worlds.manifesto);
+    back.material.uniforms.uNight.value = worlds.night;
+    if (state.score && !state.stopped) update(0);
+  }
   function layout() {
     W = innerWidth; H = canvas.clientHeight || innerHeight; mobile = W < 820 || W / H < .9;
     renderer.setPixelRatio(pixelRatio); renderer.setSize(W, H, false);
@@ -217,16 +229,21 @@ export function createWorld({canvas, portrait, worn, featured, onPortal, onLost,
     performPanes(p.work); performPhoto();
     // Worlds
     const portal = S.portal(state.scroll), u = back.material.uniforms;
-    u.uFrom.value.set(WORLDS[portal.from]); u.uTo.value.set(WORLDS[portal.to]); u.uP.value = portal.p; u.uTime.value = state.time; u.uShadow.value = (1 - pose.explode) * state.shown;
+    u.uFrom.value.set(worlds[portal.from]); u.uTo.value.set(worlds[portal.to]); u.uP.value = portal.p; u.uLamp.value.set(worlds.lamps[portal.from] || LAMP).lerp(nextLamp.set(worlds.lamps[portal.to] || LAMP), ease(portal.p)); u.uTime.value = state.time; u.uShadow.value = (1 - pose.explode) * state.shown;
+    // The lamp lights up once the glasses have left his face: a glow behind the portrait looked like a halo.
+    // Close to the eye, it dims so words inside the lenses stay easy to read.
+    u.uNight.value = worlds.night * ease(clamp((p.hero - .32) / .22)) * (1 - .82 * ease(clamp((glasses.root.scale.x / halfW - (mobile ? .95 : .55)) / (mobile ? .7 : .35))));
     onPortal(portal, p);
     renderer.render(scene, camera);
   }
 
   // Keep it fluid: trade resolution for frame rate on slower machines.
-  let frame = 0, previous = 0, slow = 0, frames = 0;
+  let frame = 0, previous = 0, slow = 0, frames = 0, strikes = 0;
   function tick(now) {
     frame = requestAnimationFrame(tick); const raw = previous ? now - previous : 16; previous = now;
-    if (raw < 200) { frames++; slow += raw; if (frames === 50) { const mean = slow / frames; if (mean > 26 && pixelRatio > .8) { pixelRatio = Math.max(.8, pixelRatio * .8); renderer.setPixelRatio(pixelRatio); renderer.setSize(W, H, false); } frames = slow = 0; } }
+    if (raw < 200) { frames++; slow += raw; if (frames === 50) { const mean = slow / frames; strikes = mean > 26 ? strikes + 1 : 0;
+      // One slow moment, such as pictures arriving, is no reason to soften the page; three in a row is.
+      if (strikes > 2 && pixelRatio > .8) { strikes = 0; pixelRatio = Math.max(.8, pixelRatio * .8); renderer.setPixelRatio(pixelRatio); renderer.setSize(W, H, false); } frames = slow = 0; } }
     update(Math.min(raw / 1000, .05));
   }
   function start() { if (!frame && !state.stopped && !document.hidden) { previous = 0; frame = requestAnimationFrame(tick); } }
@@ -256,9 +273,9 @@ export function createWorld({canvas, portrait, worn, featured, onPortal, onLost,
   canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); state.stopped = true; stop(); onLost(); });
   canvas.addEventListener('webglcontextrestored', () => { scene.environment = studioEnvironment(renderer); onRestored(); });
 
-  layout();
+  setTheme('light'); layout();
   return {
-    get quality() { return {pixelRatio, calls:renderer.info.render.calls, triangles:renderer.info.render.triangles}; }, layout, refresh, start, state, update, FIT,
+    get quality() { return {pixelRatio, calls:renderer.info.render.calls, triangles:renderer.info.render.triangles}; }, layout, refresh, start, state, setTheme, update, FIT,
     async warm() { for (const o of [.5, 1]) { glasses.fade(o); await renderer.compileAsync(scene, camera); } },
     setStopped(value) { state.stopped = value; value ? stop() : start(); },
     setTint(hex, solid) { state.ownPair = !!solid; glasses.setTint(hex, solid); },

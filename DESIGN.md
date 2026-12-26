@@ -53,6 +53,19 @@ The hero uses two photographs of the same moment, one with glasses and one witho
 ## Loading
 The loading moment is an eye test. The lenses fill with the opening's marigold as files arrive, the score sharpens from 20/200 to 20/20, and the page opens through one lens. It takes about two and a half seconds on a first visit and less on a return visit. It is skipped for reduced motion, very short screens and direct project links, and it never waits more than nine seconds before showing the still version.
 
+## The opening
+
+One statement in display type, his role under it, and the two ways on as a pair of lenses: a filled one to start a project, an open one to see the work, as in the logo. Pointing at a lens fills or empties it.
+
 ## The opening on phones
 
 The portrait and the name stand directly on the introduction, which is plain dark type on the marigold: no panel. The height of the introduction and the menu are measured in `layout()` in `src/world/world.js`, so the name is never covered, whatever toolbars the browser shows. On scroll he settles down and pushes the words out.
+
+
+## Day and night
+
+At night each world's day colour moves into its type, and the glasses become the lamp: once they have left his face, a warm light follows them (never behind the portrait, where it looked like a halo), which also keeps the black frame visible on dark grounds. It dims when they come close, so words inside the lenses stay readable. The lamp is amber everywhere except Kind words, where it is violet, so that world stays its own room. The skill cards keep their six hues, deeper.
+
+The switch opens from the point you clicked, as a lens with a black rim (`src/theme.js`, using a view transition). Browsers without view transitions, and visitors who prefer less motion, get an instant change. The site follows the device until the visitor chooses, then remembers the choice.
+
+Colours live in two places that must match: `src/theme.css` for the page and `THEMES` in `src/world/world.js` for the 3D scene.

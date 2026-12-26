@@ -1,0 +1,21 @@
+/* Night: each world's day colour moves into its type, and the glasses light the rest (world.js). */
+[data-theme=dark]{
+  --marigold:#3a0f26;--ice:#0c2a42;--river:#04231f;--dusk:#150a2c;
+  --on-marigold:#ffc04d;--on-ice:#cfe7ed;--on-river:#aef0dc;--on-dusk:#e0d2ff;--name-over:#fff1d6;
+  --sheet:#2a1238;--on-sheet:#fbeedd;--field:#1b0a26;--pick:#47255c;--alarm:#ff9c8c;color-scheme:dark;
+}
+[data-theme=dark] .contact h2{color:var(--name-over)}
+/* The switch: a sun that turns into a moon */
+.theme svg,#search-open svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.bar .theme{padding:10px;margin:0 -10px}#search-open svg{display:none}
+.theme-disc{fill:currentColor;stroke:none;transform-origin:50% 50%;transition:transform .6s var(--ease)}.theme-shade{transform:translate(12px,-10px);transition:transform .6s var(--ease)}.theme-rays{transform-origin:50% 50%;transition:transform .6s var(--ease),opacity .3s}
+[data-theme=dark] .theme-disc{transform:scale(1.8)}[data-theme=dark] .theme-shade{transform:none}[data-theme=dark] .theme-rays{transform:rotate(60deg) scale(.4);opacity:0}
+.theme:hover .theme-rays{transform:rotate(45deg)}[data-theme=dark] .theme:hover .theme-disc{transform:scale(1.8) rotate(-14deg)}
+html:not(.js) .theme{display:none}
+/* The change itself is drawn in theme.js */
+::view-transition{background:#0c0b10}
+::view-transition-image-pair(root){isolation:auto}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){z-index:1;clip-path:circle(0)}
+.switching :is(.bar,.button,.bar *:not(.theme *)){transition:none!important}
+@media (max-width:480px){#search-open span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#search-open svg{display:block}.bar #search-open{padding:10px;margin:0 -10px}}
