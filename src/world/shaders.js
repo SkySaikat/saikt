@@ -32,7 +32,7 @@ const project = `varying vec2 vUv;varying vec2 vNdc;`;
 const blurSample = `
 float grain(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 vec4 blurred(sampler2D t,vec2 uv,float b,float ratio){
-  if(b<.05)return texture2D(t,uv);
+  if(b<.05)return texture2D(t,uv,-.75);
   float radius=exp2(b)*1.35/2048.*min(1.,b),l=max(0.,b-1.9),turn=grain(gl_FragCoord.xy)*6.2831;vec4 c=vec4(0.);float w=0.;
   for(int i=0;i<30;i++){float f=(float(i)+.5)/30.,a=float(i)*2.39996+turn,k=exp(-2.2*f);vec4 s=textureLod(t,uv+vec2(cos(a),sin(a)/ratio)*sqrt(f)*radius,l);c.rgb+=s.rgb*s.a*k;c.a+=s.a*k;w+=k;}
   return vec4(c.rgb/max(c.a,.0001),c.a/w);}`;
@@ -44,8 +44,8 @@ export const focusShader = {
   void main(){
     float f=lensField(vNdc);float inLens=(1.-smoothstep(.93,.99,f))*uLens;
     vec2 uv=vUv;if(uMagnify>0.)uv=mix(uv,uv-(vNdc-lensCentre(vNdc))*uScreenToUv*uMagnify,inLens);
-    vec4 t=mix(blurred(uMap,uv,uBlur,uRatio),texture2D(uMap,uv),inLens);
-    if(uWear>0.)t=mix(t,texture2D(uWorn,uv),uWear);
+    vec4 t=mix(blurred(uMap,uv,uBlur,uRatio),texture2D(uMap,uv,-.75),inLens);
+    if(uWear>0.)t=mix(t,texture2D(uWorn,uv,-.75),uWear);
     vec3 c=mix(t.rgb,uColor,uUseColor);float a=t.a*uAlpha;
     // The part of the name behind him: follow the eye to the portrait and use its own soft edge.
     if(uBehind>.5){vec3 eye=(uBustInverse*vec4(cameraPosition,1.)).xyz,ray=(uBustInverse*vec4(vWorld,1.)).xyz-eye;vec2 b=(eye+ray*((.024-eye.z)/ray.z)).xy+.5;
@@ -61,7 +61,7 @@ export const projectShader = {
   fragmentShader:`varying vec2 vUv;uniform sampler2D uMap;uniform float uAspect,uPlane,uAlpha,uHover;
   void main(){vec2 q=vUv-.5;vec2 e=abs(q)*vec2(uPlane,1.);vec2 b=vec2(uPlane,1.)*.5-.055;vec2 d=max(e-b,0.);float r=pow(pow(d.x,3.)+pow(d.y,3.),1./3.)-.055;float edge=1.-smoothstep(-.003,.002,r);
     vec2 u=q*(1.-.045*uHover);if(uAspect>uPlane)u.x*=uPlane/uAspect;else u.y*=uAspect/uPlane;
-    vec3 c=texture2D(uMap,u+.5).rgb;float a=edge*uAlpha;if(a<.01)discard;gl_FragColor=vec4(c,a);
+    vec3 c=texture2D(uMap,u+.5,-.5).rgb;float a=edge*uAlpha;if(a<.01)discard;gl_FragColor=vec4(c,a);
     #include <colorspace_fragment>
   }`
 };

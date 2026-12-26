@@ -7,5 +7,7 @@ export const site = {
   email: 'hi@saikatchowdhury.com',
   linkedin: 'https://www.linkedin.com/in/saikat-chowdhury-2a38201b6/',
   github: 'https://github.com/SkySaikat',
-  image: '/assets/saikat.webp'
+  image: '/assets/share.jpg',
+  imageAlt: 'Saikat Chowdhury, full-stack web developer and AI architect, in black glasses and a navy panjabi',
+  portrait: '/assets/portrait/portrait-cut.webp'
 };

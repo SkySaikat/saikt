@@ -11,6 +11,7 @@ const escape=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&l
 const absolute=path=>new URL(path,site.url).href;
 const personId=absolute('#person');
 const websiteId=absolute('#website');
+const studioId=absolute('#studio');
 
 export function structuredData(){
   // All claims match the visible profile and expertise content. No invented ratings.
@@ -23,12 +24,14 @@ export function structuredData(){
   return {
     '@context':'https://schema.org',
     '@graph':[
-      {'@type':'Person','@id':personId,name:site.name,url:site.url,image:absolute(site.image),jobTitle:'Full-stack web developer, team lead and AI architect',description:site.description,email:site.email,sameAs:[site.linkedin,site.github],address:{'@type':'PostalAddress',addressLocality:'Chattogram',addressCountry:'BD'},alumniOf:{'@type':'CollegeOrUniversity',name:'Premier University'},knowsAbout:expertise.flatMap(item=>item.skills)},
+      {'@type':'Person','@id':personId,name:site.name,url:site.url,image:{'@type':'ImageObject',url:absolute(site.portrait),width:1800,height:1800,caption:site.imageAlt},jobTitle:'Full-stack web developer, team lead and AI architect',description:site.description,email:site.email,sameAs:[site.linkedin,site.github],address:{'@type':'PostalAddress',addressLocality:'Chattogram',addressCountry:'BD'},alumniOf:{'@type':'CollegeOrUniversity',name:'Premier University'},worksFor:{'@id':studioId},knowsAbout:expertise.flatMap(item=>item.skills)},
+      {'@type':'Organization','@id':studioId,name:'Wonder Web Studio',founder:{'@id':personId}},
       {'@type':'WebSite','@id':websiteId,url:site.url,name:site.name,description:site.description,inLanguage:'en',publisher:{'@id':personId}},
-      {'@type':'ProfilePage','@id':absolute('#webpage'),url:site.url,name:site.title,description:site.description,inLanguage:'en',isPartOf:{'@id':websiteId},mainEntity:{'@id':personId},primaryImageOfPage:{'@type':'ImageObject',url:absolute(site.image),caption:'Saikat Chowdhury'},about:serviceRows.map(row=>({'@id':absolute(`#service-${row.index+1}`)}))},
-      ...serviceRows.map(row=>({'@type':'Service','@id':absolute(`#service-${row.index+1}`),name:row.name,serviceType:row.name,description:expertise[row.index].description,url:absolute(`#expertise-${row.index+1}`),provider:{'@id':personId}})),
+      {'@type':'ProfilePage','@id':absolute('#webpage'),url:site.url,name:site.title,description:site.description,inLanguage:'en',isPartOf:{'@id':websiteId},mainEntity:{'@id':personId},primaryImageOfPage:{'@type':'ImageObject',url:absolute(site.image),width:1200,height:630,caption:site.imageAlt},about:serviceRows.map(row=>({'@id':absolute(`#service-${row.index+1}`)}))},
+      ...serviceRows.map(row=>({'@type':'Service','@id':absolute(`#service-${row.index+1}`),name:row.name,serviceType:row.name,description:expertise[row.index].description,url:absolute(`#expertise-${row.index+1}`),provider:{'@id':personId},areaServed:['Europe','North America','Asia']})),
+      {'@type':'FAQPage','@id':absolute('#faq'),url:absolute('#faq'),inLanguage:'en',isPartOf:{'@id':websiteId},mainEntity:faqs.map(f=>({'@type':'Question',name:f.question,acceptedAnswer:{'@type':'Answer',text:f.answer}}))},
       {'@type':'ItemList','@id':absolute('#portfolio'),name:'Selected work by Saikat Chowdhury',url:absolute('#work'),numberOfItems:projects.length,itemListElement:projects.map((p,i)=>({'@type':'ListItem',position:i+1,item:{'@id':absolute(`#project-${p.id}`)}}))},
-      ...projects.map(p=>({'@type':'CreativeWork','@id':absolute(`#project-${p.id}`),name:p.title,url:absolute(`#project-${p.id}`),description:p.description,creator:{'@id':personId},isPartOf:{'@id':absolute('#webpage')},keywords:p.tags,...(p.image?{image:absolute(p.image)}:{})}))
+      ...projects.map(p=>({'@type':'CreativeWork','@id':absolute(`#project-${p.id}`),name:p.title,url:absolute(`#project-${p.id}`),description:p.description,creator:{'@id':personId},isPartOf:{'@id':absolute('#webpage')},keywords:p.tags,...(p.image?{image:{'@type':'ImageObject',url:absolute(p.image),caption:p.imageAlt}}:{})}))
     ]
   };
 }
@@ -45,14 +48,14 @@ function metadata(){
     <meta property="og:description" content="${escape(site.description)}" />
     <meta property="og:url" content="${site.url}" />
     <meta property="og:image" content="${absolute(site.image)}" />
-    <meta property="og:image:width" content="1440" />
-    <meta property="og:image:height" content="1440" />
-    <meta property="og:image:alt" content="Portrait of Saikat Chowdhury" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="${escape(site.imageAlt)}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escape(site.title)}" />
     <meta name="twitter:description" content="${escape(site.description)}" />
     <meta name="twitter:image" content="${absolute(site.image)}" />
-    <meta name="twitter:image:alt" content="Portrait of Saikat Chowdhury" />
+    <meta name="twitter:image:alt" content="${escape(site.imageAlt)}" />
     <script type="application/ld+json">${JSON.stringify(structuredData()).replace(/</g,'\\u003c')}</script>`;
 }
 

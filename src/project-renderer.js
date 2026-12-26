@@ -4,7 +4,7 @@ const external=(url,label,className='button')=>`<a class="${className}" href="${
 const links=p=>`${p.url?external(p.url,'Visit the website'):''}${p.repo?external(p.repo,'View the source',p.url?'button quiet':'button'):''}`;
 
 export function projectImage(p,lazy=true){
-  const alt=p.illustration?`Illustration for ${p.title}`:p.imageAlt||`${p.title} website preview`;
+  const alt=p.imageAlt||(p.illustration?`Illustration for ${p.title}`:`${p.title} website preview`);
   return `<img src="${p.image}" alt="${escapeHtml(alt)}" width="1500" height="1000"${lazy?' loading="lazy"':''}>`;
 }
 

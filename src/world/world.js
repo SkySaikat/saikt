@@ -19,7 +19,9 @@ export function createWorld({canvas, portrait, worn, featured, onPortal, onLost,
   const renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'});
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   const coarse = matchMedia('(pointer:coarse)').matches;
-  let pixelRatio = Math.min(devicePixelRatio, coarse ? 1.75 : 2);
+  const sharpest = Math.min(devicePixelRatio, coarse ? 1.75 : 2), lowest = Math.min(sharpest, coarse ? 1.1 : 1.25);
+  // moving: the resolution this machine can scroll at. pixelRatio: what is on screen now; always the sharpest at rest.
+  let moving = sharpest, pixelRatio = sharpest;
   renderer.transmissionResolutionScale = coarse ? .5 : .75;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, .1, 90); camera.position.z = 10;
   scene.environment = studioEnvironment(renderer);
@@ -237,13 +239,22 @@ export function createWorld({canvas, portrait, worn, featured, onPortal, onLost,
     renderer.render(scene, camera);
   }
 
-  // Keep it fluid: trade resolution for frame rate on slower machines.
-  let frame = 0, previous = 0, slow = 0, frames = 0, strikes = 0;
+  // Keep it fluid: a slower machine scrolls at a lower resolution, and gets every pixel back as soon as it rests.
+  let frame = 0, previous = 0, slow = 0, frames = 0, strikes = 0, lastScroll = -1, movedAt = 0;
+  function sharpness(raw, now) {
+    if (scrollY !== lastScroll) { lastScroll = scrollY; movedAt = now; }
+    const resting = now - movedAt > 260;
+    if (resting) frames = slow = 0;
+    else if (raw < 200 && ++frames && (slow += raw) && frames === 50) {
+      strikes = slow / frames > 26 ? strikes + 1 : 0; frames = slow = 0;
+      if (strikes > 1 && moving > lowest) { strikes = 0; moving = Math.max(lowest, moving * .8); }
+    }
+    const want = resting ? sharpest : moving;
+    if (want !== pixelRatio) { pixelRatio = want; renderer.setPixelRatio(pixelRatio); renderer.setSize(W, H, false); }
+  }
   function tick(now) {
     frame = requestAnimationFrame(tick); const raw = previous ? now - previous : 16; previous = now;
-    if (raw < 200) { frames++; slow += raw; if (frames === 50) { const mean = slow / frames; strikes = mean > 26 ? strikes + 1 : 0;
-      // One slow moment, such as pictures arriving, is no reason to soften the page; three in a row is.
-      if (strikes > 2 && pixelRatio > .8) { strikes = 0; pixelRatio = Math.max(.8, pixelRatio * .8); renderer.setPixelRatio(pixelRatio); renderer.setSize(W, H, false); } frames = slow = 0; } }
+    sharpness(raw, now);
     update(Math.min(raw / 1000, .05));
   }
   function start() { if (!frame && !state.stopped && !document.hidden) { previous = 0; frame = requestAnimationFrame(tick); } }
