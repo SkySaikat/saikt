@@ -1,6 +1,7 @@
 import '@fontsource-variable/anybody/standard.css';
 import '@fontsource-variable/instrument-sans/wght.css';
 import './site.css';
+import './skills.css';
 import Lenis from 'lenis';
 import {projects,expertise} from './data.js';
 import {initFrames} from './frames.js';
@@ -29,7 +30,7 @@ function openProject(id){
   const dialog=$('#project-dialog');if(dialog.open)dialog.close();
   $('#project-detail').innerHTML=renderProjectDetail(p);dialog.setAttribute('aria-labelledby','project-dialog-title');openDialog(dialog);dialog.scrollTop=0;
 }
-$('#featured').innerHTML=featured.map(renderFeatured).join('');
+$('#featured').innerHTML=featured.map((p,i)=>renderFeatured(p,i,featured,projects.length)).join('');
 document.addEventListener('click',event=>{const b=event.target.closest('[data-project]');if(b)openProject(b.dataset.project)});
 
 /* ---------- Project index ---------- */
@@ -46,10 +47,17 @@ $$('.row').forEach(row=>{
 $('.rows').addEventListener('pointerleave',()=>world?.preview(null));$('.rows').addEventListener('focusout',event=>{if(!$('.rows').contains(event.relatedTarget))world?.preview(null)});
 
 /* ---------- Skills: one part of the glasses each ---------- */
-const skills=$$('.skill');let step=-1;
-const stepAt=i=>world.state.score.boxes.expertise.at(.11+(i+.5)/6*.77);
-function setStep(i){if(i===step)return;step=i;skills.forEach((s,n)=>{s.open=n===i});world?.highlight(skills[i]?.dataset.part||null)}
-skills.forEach((skill,i)=>$('summary',skill).addEventListener('click',event=>{if(!live())return;event.preventDefault();go(stepAt(i))}));
+const skills=$$('.skill'),skillsBox=$('.skills');let step=-1;
+// Where a card has just come to rest and nothing covers it yet.
+const stepAt=i=>world.state.score.cards[i]+2;
+function setStep(i){if(i===step)return;step=i;const {part=null,tint}=skills[i]?.dataset||{};world?.highlight(part,tint)}
+// With enlarged text a card could run off the screen, where it cannot be scrolled to. Then the pile starts higher.
+function fitCards(){
+  skillsBox.style.removeProperty('--over');if(!live())return;
+  skillsBox.style.setProperty('--card','0px');
+  const over=Math.max(0,...skills.map(s=>s.offsetHeight+parseFloat(getComputedStyle(s).top)-innerHeight));
+  skillsBox.style.removeProperty('--card');if(over)skillsBox.style.setProperty('--over',`${Math.ceil(over)}px`);
+}
 
 /* ---------- Moving around ---------- */
 // Where a section reads best in the 3D version.
@@ -66,7 +74,7 @@ function jump(top){if(lenis)lenis.scrollTo(top,{immediate:true,force:true});else
 function openFromHash(){
   const id=location.hash;if(id.startsWith('#project-'))return openProject(id.slice(9));
   const target=/^#[\w-]+$/.test(id)&&$(id);if(!target)return;
-  if(live())jump(destination(id));else{if(target.matches('.skill'))target.open=true;target.scrollIntoView()}
+  if(live())jump(destination(id));else target.scrollIntoView()
 }
 addEventListener('hashchange',openFromHash);
 // The two versions have different heights, so remember the section rather than the pixel.
@@ -100,7 +108,7 @@ document.addEventListener('pointerdown',event=>{if(!event.target.closest('.bar')
 
 /* ---------- Search (local, nothing leaves the page) ---------- */
 const commands=[...projects.map(p=>({title:p.title,detail:p.subtitle,words:[p.description,...p.tags,...p.category].join(' '),run:()=>openProject(p.id)})),
-  ...expertise.map((e,i)=>({title:e.title,detail:e.skills.slice(0,4).join(', '),words:`${e.skills.join(' ')} ${e.partName}`,run:()=>{if(live())go(stepAt(i));else{skills[i].open=true;skills[i].scrollIntoView({block:'center'})}}})),
+  ...expertise.map((e,i)=>({title:e.title,detail:e.skills.slice(0,4).join(', '),words:`${e.skills.join(' ')} ${e.partName}`,run:()=>{if(live())go(stepAt(i));else skills[i].scrollIntoView({block:'center'})}})),
   {title:'Write to me',detail:'hi@saikatchowdhury.com',words:'contact email hire project',run:()=>$('.contact [data-contact-open]').click()},{title:'About me',detail:'Wonder Web Studio, Chattogram',words:'about founder team lead cv',run:()=>go('#about')}];
 let matches=[],picked=0;
 function search(){
@@ -133,11 +141,14 @@ const show=(element,o)=>{const v=o<.01?0:o>.99?1:o;if(element._o===v)return;elem
 const between=(v,a,b,c,d)=>clamp((v-a)/(b-a))*(1-clamp((v-c)/(d-c)));
 function onFrame(portal,p){
   const now=portal.p>.66?portal.to:portal.from;if(html.dataset.world!==now){html.dataset.world=now;$('meta[name=theme-color]').content=getComputedStyle(html).getPropertyValue(`--${now}`).trim()}
-  html.classList.toggle('flowing',(p.focus>1&&p.work<-.12)||(p.work>1&&p.expertise<-.12)||(p.words>1&&p.contact<-.3));
+  html.classList.toggle('flowing',(p.focus>1&&p.work<-.12)||(p.work>1&&p.expertise<-.12)||(p.expertise>1&&p.words<-.12)||(p.words>1&&p.contact<-.3));
   show(heroLead,1-clamp((p.hero-.04)/.14));show(heroCue,1-clamp(p.hero/.05));
-  features.forEach((f,i)=>{const d=p.work*featured.length-i,o=i===0?1-clamp((d-.8)/.14):between(d,-.02,.16,.8,.94);show(f,p.work<-.06||(i===0&&d<-.3)?0:o*(i===0?clamp((d+.25)/.25):1));f.style.setProperty('--shift',`${(d-.45)*-46}px`)});
-  if(p.expertise>-.1&&p.expertise<1.1)setStep(clamp(Math.floor((p.expertise-.11)/.77*6),0,5));
-  show($('.skills-copy'),between(p.expertise,-.03,.04,.93,.99));
+  features.forEach((f,i)=>{const d=p.work*featured.length-i,o=i===0?1-clamp((d-.86)/.05):between(d,.02,.07,.86,.91);show(f,p.work<-.06||(i===0&&d<-.3)?0:o*(i===0?clamp((d+.1)/.08):1));f.style.setProperty('--shift',`${(d-.45)*-46}px`)});
+  // A new card takes over, and its part lights up, once it covers most of the one before.
+  setStep(world.state.score.cards.filter(at=>scrollY>=at-innerHeight*.3).length-1);
+  // On phones the glasses leave through the heading's place, so the heading goes first.
+  const S=world.state.score,small=innerWidth<820||innerWidth/innerHeight<.9;
+  show($('.skills h2'),clamp(1+(scrollY-S.boxes.expertise.top)/(innerHeight*.14))*(small?1-clamp((scrollY-S.release)/innerHeight*8+2.4):1));
   const words=p.words,contact=p.contact,rects=(words>-.2&&words<1.2)||contact>-.4?world.lensRects():null;
   if(rects)for(const e of lensed){
     const quote=e.tagName==='FIGURE',narrow=innerWidth<820||innerWidth/innerHeight<.9,i=Number(e.dataset.lens);
@@ -153,19 +164,19 @@ function onFrame(portal,p){
 // In the still version the bar takes the colour of the section under it.
 function barWorld(){if(live())return;const s=$$('main>section').filter(e=>e.getBoundingClientRect().top<=60).pop();html.dataset.world=s?.dataset.world||'marigold'}
 let lastY=0;addEventListener('scroll',()=>{barWorld();const y=scrollY;if(Math.abs(y-lastY)<6)return;html.classList.toggle('bar-away',y>lastY&&y>200&&!html.classList.contains('menu')&&$('#adjust').hidden);lastY=y},{passive:true});
-let measuring=0;function measure(){cancelAnimationFrame(measuring);measuring=requestAnimationFrame(()=>{lenis?.resize();world?.refresh()})}
+let measuring=0;function measure(){cancelAnimationFrame(measuring);measuring=requestAnimationFrame(()=>{fitCards();lenis?.resize();world?.refresh()})}
 function smooth(on){
   if(on&&!lenis){lenis=new Lenis({lerp:.09,wheelMultiplier:.9});const loop=t=>{if(!lenis)return;lenis.raf(t);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
   if(!on&&lenis){lenis.destroy();lenis=null}
 }
-const cleared=()=>{heroLead.style.translate='';[heroLead,heroCue,...features,...lensed,$('.skills-copy'),$('.words h2'),$('.contact footer')].forEach(e=>{e._o=undefined;e.classList.remove('off');e.style.opacity=e.style.transform=e.style.width=''});skills.forEach((s,i)=>{s.open=i===0});step=-1};
+const cleared=()=>{heroLead.style.translate='';[heroLead,heroCue,...features,...lensed,$('.skills h2'),$('.words h2'),$('.contact footer')].forEach(e=>{e._o=undefined;e.classList.remove('off');e.style.opacity=e.style.transform=e.style.width=''});fitCards();step=-1};
 // Hidden words stay readable by keyboard and screen reader; focusing them brings their scene.
 document.addEventListener('focusin',event=>{
   if(!live()||!event.target.matches(':focus-visible'))return;
-  const box=event.target.closest('.hero-lead,.feature,.skills-copy,[data-lens],.contact footer');if(!box)return;
-  const skill=event.target.closest('.skill');if(box._o>.9&&(!skill||skill.open))return;
+  const box=event.target.closest('.hero-lead,.feature,[data-lens],.contact footer');if(!box)return;
+  if(box._o>.9)return;
   const b=world.state.score.boxes;
-  const top=box===heroLead?0:skill?stepAt(skills.indexOf(skill)):box.matches('.feature')?b.work.at((features.indexOf(box)+.45)/featured.length):box.closest('.words')?b.testimonials.at(.4):destination('#contact');
+  const top=box===heroLead?0:box.matches('.feature')?b.work.at((features.indexOf(box)+.45)/featured.length):box.closest('.words')?b.testimonials.at(.4):destination('#contact');
   requestAnimationFrame(()=>jump(top));
 });
 
@@ -194,7 +205,7 @@ async function sync(){
   if(live())return;
   try{
     const made=await makeWorld();if(live()||!wanted())return;
-    const spot=whereabouts();world=made;html.classList.add('live');world.layout();
+    const spot=whereabouts();world=made;html.classList.add('live');fitCards();world.layout();
     smooth(true);lenis.resize();if($('dialog[open]'))lenis.stop();returnTo(spot);world.refresh();world.setStopped(false);
     requestAnimationFrame(()=>requestAnimationFrame(()=>html.classList.add('ready')));
   }catch(error){console.warn('Showing the still version of the page.',error);motion.checked=false;if(live())leave()}
@@ -208,7 +219,7 @@ calm.addEventListener('change',event=>{motion.checked=!event.matches;sync()});
 let width=innerWidth;addEventListener('resize',()=>{
   // Phone toolbars and keyboards change only the height; ignore those.
   if(innerWidth===width&&matchMedia('(pointer:coarse)').matches)return;width=innerWidth;
-  if(live()!==wanted())sync();else if(live()){world.layout();lenis?.resize()}
+  if(live()!==wanted())sync();else if(live()){lensed.forEach(e=>{e.style.transform=e.style.width=''});fitCards();world.layout();lenis?.resize()}
 });
 
 /* ---------- Arriving ---------- */

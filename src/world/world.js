@@ -166,7 +166,7 @@ export function createWorld({canvas, portrait, worn, featured, onPortal, onLost,
     v1.x += spin.px; v1.y += spin.py; q2.setFromEuler(e1.set(spin.x, spin.y, 0)); q1.premultiply(q2);
     g.position.copy(v1); g.quaternion.copy(q1); g.scale.setScalar(Math.max(.0001, size));
     glasses.pose(pose, size);
-    glasses.highlight(pose.explode > .5 ? state.highlight : null, dt);
+    glasses.highlight(pose.explode > .5 ? state.highlight : null, dt, state.highlightColour);
     state.previewMix = damp(state.previewMix, state.preview ? 1 : 0, 7, dt); glasses.lensUniforms.uMix.value = state.previewMix;
   }
 
@@ -262,7 +262,7 @@ export function createWorld({canvas, portrait, worn, featured, onPortal, onLost,
     async warm() { for (const o of [.5, 1]) { glasses.fade(o); await renderer.compileAsync(scene, camera); } },
     setStopped(value) { state.stopped = value; value ? stop() : start(); },
     setTint(hex, solid) { state.ownPair = !!solid; glasses.setTint(hex, solid); },
-    highlight(name) { state.highlight = name; },
+    highlight(name, colour) { state.highlight = name; if (colour) state.highlightColour = colour; },
     preview(url) { state.wanted = url; if (!url) { state.preview = null; return; } texture(url).then(t => { if (state.wanted !== url) return; glasses.lensUniforms.uImage.value = t; glasses.lensUniforms.uAspect.value = t.image.width / t.image.height; state.preview = url; }).catch(() => {}); },
     lensRects() { return lens.uLensC.value.map((c, i) => { const m = lens.uLensM.value[i], det = m.x * m.w - m.y * m.z || 1; return {x:(c.x + 1) / 2 * W, y:(1 - c.y) / 2 * H, w:Math.abs(m.w / det) * W, h:Math.abs(m.x / det) * H}; }); }
   };

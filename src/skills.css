@@ -1,0 +1,49 @@
+/* The six parts: one coloured card per skill. Still version first (a plain list), then the live stack. */
+.skill{display:flex;flex-direction:column;padding:clamp(20px,2.3vw,36px);border-radius:clamp(26px,2.6vw,42px);corner-shape:superellipse(1.4);background:var(--card-bg);color:var(--card-fg);--fg:var(--card-fg)}
+.skill[data-card=dusk]{--card-bg:var(--dusk);--card-fg:var(--paper)}
+.skill[data-card=ice]{--card-bg:var(--ice);--card-fg:var(--ink)}
+.skill[data-card=river]{--card-bg:var(--river);--card-fg:var(--paper)}
+.skill[data-card=signal]{--card-bg:var(--signal);--card-fg:var(--ink)}
+.skill[data-card=paper]{--card-bg:var(--paper);--card-fg:var(--ink)}
+.skill[data-card=ink]{--card-bg:var(--ink);--card-fg:var(--paper)}
+.skill:focus{outline:none}.skill:focus-visible{outline:3px solid var(--card-fg);outline-offset:-9px;border-radius:clamp(26px,2.6vw,42px)}
+.skill p{max-width:36em}
+.skill-count{margin-right:.9em;font-variant-numeric:tabular-nums}
+.skill h3{margin:.6em 0 .55em;font-size:clamp(1.55rem,1.1rem + 1.7vw,2.7rem);line-height:1.02}
+.skill .tools{margin-top:auto;padding-top:1em;opacity:1;font-weight:600}
+.skills h2{font-size:clamp(2.2rem,1.4rem + 3.2vw,4.4rem)}
+#expertise-list{display:grid;gap:14px;margin-top:clamp(24px,5vh,48px)}
+@media (min-width:821px){html:not(.live) .skills-copy{display:grid;grid-template-columns:1fr 1.5fr;gap:5vw;align-items:start}html:not(.live) #expertise-list{margin-top:0}}
+@media print{.skill{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* Live: the page scrolls, each card sticks a strip lower than the one before and covers it.
+   --top is where the first card stops, --card its height, --step the scroll between two cards.
+   --over is measured in main.js, and is only needed when enlarged text would run off the screen. */
+.live .skills{--strip:14px;--head:max(78px,10svh);--title:clamp(1.55rem,2.35vw,3rem);--top:calc(var(--head) + var(--title) + 24px - var(--over,0px));--card:min(100svh - var(--top) - 5*var(--strip) - 22px,max(500px,41vw));--step:85svh;height:auto}
+.live .skills .stage{position:static;height:auto;overflow:visible}
+.live .skills-copy{width:43vw;margin-left:var(--gutter)}
+/* The heading lets go at the same moment as the cards, so the margins below keep all their lower edges level. */
+.live .skills h2{position:sticky;top:var(--head);height:calc(var(--top) - var(--head));margin-bottom:calc(var(--card) + 5*var(--strip));font-size:var(--title);line-height:1;white-space:nowrap}
+.live #expertise-list{display:flex;flex-direction:column;gap:0;margin-top:-22svh}
+.live #expertise-list::after{content:'';flex:none;height:95svh}
+.live .skill{position:sticky;top:calc(var(--top) + var(--n)*var(--strip));flex:none;min-height:var(--card);margin-bottom:calc((5 - var(--n))*var(--strip));font-size:clamp(1.05rem,1.34vw,1.6rem)}
+.live .skill:nth-child(1){--n:0}.live .skill:nth-child(2){--n:1}.live .skill:nth-child(3){--n:2}.live .skill:nth-child(4){--n:3}.live .skill:nth-child(5){--n:4}.live .skill:nth-child(6){--n:5}
+.live .skill+.skill{margin-top:calc(var(--step) - var(--card) - (5 - var(--n))*var(--strip))}
+.live .skill h3{font-size:clamp(1.5rem,min(2.75vw,4.6svh),3.4rem)}
+@media (max-height:760px) and (min-width:821px){.live .skill{padding:22px 26px;font-size:1.02rem;line-height:1.42}}
+
+@media (max-width:820px),(max-aspect-ratio:9/10){
+  .live .skills{--strip:12px;--head:76px;--title:clamp(1rem,5.1vw,2.6rem);--top:calc(max(34svh,200px) - var(--over,0px));--card:calc(100lvh - var(--top) + 18px)}
+  .live .skills-copy{width:auto;margin:0 8px}.live .skills h2{padding-left:calc(var(--gutter) - 8px)}
+  .live .skill{padding:18px 18px 16px;font-size:clamp(.95rem,.5rem + 2vw,1.35rem);line-height:1.4}
+  .live .skill h3{font-size:clamp(1.36rem,6.2vw,3.2rem);margin:.5em 0 .45em}
+  /* Cards run past the bottom of the screen, so the tools follow the text. */
+  .live .skill .tools{margin-top:0;padding-top:.7em}
+}
+@media (max-width:820px) and (max-height:700px){.live .skill{padding:15px 16px 12px;font-size:.92rem;line-height:1.36}.live .skill h3{font-size:1.3rem}}
+
+/* Featured work: where you are, and the way to the rest */
+.feature-copy>.feature-count{margin-top:0;margin-bottom:.7em;font-weight:600;font-variant-numeric:tabular-nums}
+.feature-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px;margin-top:1.5em}.feature .feature-links .button{margin-top:0}
+.feature-links a{padding:12px 0;font-weight:600}
+@media (max-width:820px),(max-aspect-ratio:9/10){.live .feature-links{margin-top:.9em}.feature-copy>.feature-count{margin-bottom:.35em}}

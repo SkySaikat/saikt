@@ -144,8 +144,12 @@ export function createGlasses() {
     add('screws', screw, side, [side * .955, .222, -.135], [side * .16, .46, .02]);
   }
   let opaque = false;
-  const signal = new THREE.Color('#ff4f38'), tint = new THREE.Color('#dff3f4'), paint = new THREE.Color('#ffffff'), base = {hinges:materials.hinges.color.clone(), rivets:materials.rivets.color.clone(), screws:materials.screws.color.clone()};
+  const tint = new THREE.Color('#dff3f4'), paint = new THREE.Color('#ffffff'), base = {hinges:materials.hinges.color.clone(), rivets:materials.rivets.color.clone(), screws:materials.screws.color.clone()};
   const glow = Object.fromEntries(Object.keys(parts).map(k => [k, 0]));
+  // Each part keeps its own highlight colour, so one fades out in its colour while the next arrives in another.
+  const mark = Object.fromEntries(Object.keys(parts).map(k => [k, new THREE.Color('#ff4f38')]));
+  // Clear plastic has to turn solid for a pale colour to show on it.
+  const colour = key => { const m = materials[key], g = glow[key]; m.attenuationColor.copy(tint).lerp(mark[key], g); m.color.copy(paint).lerp(mark[key], g); if (!opaque) m.transmission = 1 - g * .85; };
 
   return {
     root, parts, lensUniforms, materials,
@@ -156,21 +160,24 @@ export function createGlasses() {
         if (!part.userData.home) { part.position.z = 0; continue; }
         const {side, home, away} = part.userData, push = 1 + glow[name] * .22;
         part.position.set(home[0] + away[0] * explode * push, home[1] + away[1] * explode * push, home[2] + away[2] * explode * push);
-        if (name === 'rivets') part.scale.setScalar(1 + explode * 1.6);
+        // The small parts grow when it is their turn, so they can be found.
+        if (name === 'rivets') part.scale.setScalar(1 + explode * (1.6 + glow[name] * 1.8));
+        if (name === 'screws' || name === 'hinges') part.scale.setScalar(1 + explode * glow[name] * .7);
         if (name === 'temples') { part.rotation.y = side * fold * (side > 0 ? 1.6 : 1.52); part.scale.z = Math.max(.001, arm); part.visible = arm > .01; }
       }
-      materials.front.attenuationColor.copy(tint).lerp(signal, glow.front); materials.front.color.copy(paint).lerp(signal, opaque ? glow.front : 0);
+      colour('front');
     },
     fade(opacity) {
       root.visible = opacity > .001; lensUniforms.uOpacity.value = opacity;
       for (const m of Object.values(materials)) { const see = opacity < 1; if (m.transparent !== see) { m.transparent = see; m.needsUpdate = true; } m.opacity = opacity; }
     },
-    highlight(name, dt) {
+    highlight(name, dt, hex) {
+      if (name && hex) mark[name].set(hex);
       for (const key in glow) glow[key] += ((key === name ? 1 : 0) - glow[key]) * (1 - Math.exp(-dt * 7));
-      materials.temples.attenuationColor.copy(tint).lerp(signal, glow.temples); materials.temples.color.copy(paint).lerp(signal, opaque ? glow.temples : 0);
+      colour('temples');
       for (const key of ['front','temples']) { materials[key].attenuationDistance = 1.4 - glow[key] * 1.32; }
-      for (const key of ['hinges','rivets','screws']) materials[key].color.copy(base[key]).lerp(signal, glow[key]);
-      lensUniforms.uGlow.value = glow.lenses;
+      for (const key of ['hinges','rivets','screws']) materials[key].color.copy(base[key]).lerp(mark[key], glow[key]);
+      lensUniforms.uGlow.value = glow.lenses; lensUniforms.uSignal.value.copy(mark.lenses);
     },
     // Black is solid acetate; every other colour is clear and refracts the page behind it.
     setTint(hex, solid = false) {
